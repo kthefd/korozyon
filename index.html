@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dj-derleme" content="2026-12-12 00:41:06">
+<title>5. Öğrenme Birimi: Korozyon · Dijital İçerikler</title>
+<style>
+/* Ortak biçimler: üç öğrenme biriminin dijital içerikleri. Telefon önce; web yazı tipi yok. */
+:root {
+  --koyu: #1F3B57; --vurgu: #1F78B4; --acik: #EAF2F8; --cizgi: #C9D6E2; --zemin: #F7F9FB;
+  --metin: #1B2631; --soluk: #566573; --dogru: #1E7B3A; --dogru-z: #E8F5EC; --yanlis: #A93226; --yanlis-z: #FBECEA;
+  --uyari: #8A5A00; --uyari-z: #FFF6E0; --odak: #F4B400;
+  --yaricap: 10px;
+  font-size: 17px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--zemin); color: var(--metin);
+  font-family: "Segoe UI", Calibri, Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.5; }
+.dj-gizli { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.dj-atla { position: absolute; left: -999px; top: 0; background: var(--koyu); color: #fff; padding: .5rem .8rem; z-index: 10; }
+.dj-atla:focus { left: .5rem; top: .5rem; }
+.dj-noscript { padding: 1rem; }
+:focus-visible { outline: 3px solid var(--odak); outline-offset: 2px; }
+button, select, input { font: inherit; }
+
+/* Üst bant */
+.dj-ust { background: var(--koyu); color: #fff; padding: .7rem 1rem .9rem; }
+.dj-ust .dj-kitap { font-size: .78rem; opacity: .85; margin: 0; }
+.dj-ust h1 { font-size: 1.2rem; margin: .15rem 0 0; line-height: 1.3; }
+.dj-ust .dj-birim { font-size: .85rem; margin: .1rem 0 0; opacity: .95; }
+main { max-width: 980px; margin: 0 auto; padding: .8rem .8rem 2.5rem; }
+h2 { color: var(--koyu); font-size: 1.15rem; margin: .6rem 0 .5rem; line-height: 1.3; }
+h3 { color: var(--koyu); font-size: 1rem; margin: 1rem 0 .4rem; }
+p { margin: .4rem 0; }
+
+/* Ana sayfa kartları */
+.dj-kartlar { list-style: none; padding: 0; margin: .6rem 0; display: grid; gap: .7rem; }
+@media (min-width: 720px) { .dj-kartlar { grid-template-columns: 1fr 1fr; } }
+.dj-kart { background: #fff; border: 1px solid var(--cizgi); border-left: 5px solid var(--vurgu); border-radius: var(--yaricap); padding: .8rem .9rem; }
+.dj-kart h2 { margin: 0 0 .3rem; font-size: 1.05rem; }
+.dj-kart p { margin: 0 0 .6rem; color: var(--soluk); font-size: .92rem; }
+.dj-tur { display: inline-block; font-size: .72rem; font-weight: 600; letter-spacing: .02em; color: var(--vurgu); background: var(--acik); border-radius: 99px; padding: .05rem .55rem; margin-bottom: .3rem; }
+.dj-not { background: #fff; border: 1px solid var(--cizgi); border-radius: var(--yaricap); padding: .6rem .8rem; font-size: .88rem; color: var(--soluk); }
+
+/* Düğmeler */
+.dj-dugme { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 44px; padding: .45rem .95rem;
+  border-radius: 8px; border: 2px solid var(--vurgu); background: var(--vurgu); color: #fff; font-weight: 600; cursor: pointer; text-decoration: none; }
+.dj-dugme:hover { background: #17629A; border-color: #17629A; }
+.dj-dugme.ikincil { background: #fff; color: var(--vurgu); }
+.dj-dugme.ikincil:hover { background: var(--acik); }
+.dj-dugme:disabled { opacity: .45; cursor: not-allowed; }
+.dj-dugme.kucuk { min-height: 40px; padding: .3rem .6rem; font-size: .9rem; }
+.dj-geri { margin: .2rem 0 .4rem; }
+.dj-satir { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+
+/* Bölüm kutusu */
+.dj-oge { background: #fff; border: 1px solid var(--cizgi); border-radius: var(--yaricap); padding: .8rem; }
+.dj-oge > h2 { margin-top: .1rem; }
+.dj-aciklama { color: var(--soluk); font-size: .92rem; }
+details.dj-ayrinti { margin-top: .8rem; border: 1px solid var(--cizgi); border-radius: 8px; background: var(--zemin); }
+details.dj-ayrinti > summary { cursor: pointer; padding: .55rem .8rem; font-weight: 600; color: var(--koyu); min-height: 44px; display: flex; align-items: center; }
+details.dj-ayrinti > div { padding: 0 .8rem .7rem; font-size: .93rem; }
+.dj-dokum dt { font-weight: 700; color: var(--koyu); margin-top: .7rem; }
+.dj-dokum dd { margin: .15rem 0 0; }
+.dj-dokum .dj-gor { color: var(--soluk); font-style: italic; }
+
+/* Tablo */
+.dj-tablo { border-collapse: collapse; width: 100%; font-size: .88rem; margin: .5rem 0; background: #fff; }
+.dj-tablo th, .dj-tablo td { border: 1px solid var(--cizgi); padding: .3rem .45rem; text-align: left; vertical-align: top; }
+.dj-tablo th { background: var(--acik); color: var(--koyu); }
+.dj-kaydir { overflow-x: auto; }
+
+/* Oynatıcı */
+.dj-sahne { position: relative; background: #fff; border: 1px solid var(--cizgi); border-radius: 8px; overflow: hidden; }
+.dj-sahne svg { display: block; width: 100%; height: auto; max-height: 56vh; }
+.dj-yazi { min-height: 1.6rem; margin: .45rem 0 0; padding: .4rem .7rem; background: var(--acik); border-radius: 6px; color: var(--koyu); font-weight: 600; font-size: 1.12rem; line-height: 1.6; }
+.dj-yazi:empty { display: none; }
+.dj-yazi .dj-satir-yazi { display: block; }
+.dj-altyazi { margin: .45rem 0 0; min-height: 3.2em; padding: .5rem .7rem; background: #111; color: #fff; border-radius: 6px; font-size: 1rem; line-height: 1.45; }
+.dj-altyazi[hidden] { display: none; }
+.dj-ilerleme { height: 6px; background: var(--cizgi); border-radius: 3px; margin: .5rem 0 .3rem; overflow: hidden; }
+.dj-ilerleme > span { display: block; height: 100%; width: 0; background: var(--vurgu); }
+.dj-denetim { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: .3rem; }
+.dj-adim { font-weight: 700; color: var(--koyu); margin-right: auto; }
+.dj-secenekler { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin-top: .4rem; font-size: .92rem; }
+.dj-secenekler label { display: inline-flex; align-items: center; gap: .35rem; min-height: 40px; cursor: pointer; }
+.dj-secenekler input { width: 1.15rem; height: 1.15rem; }
+.dj-secenekler .dj-hiz { cursor: default; }
+.dj-secenekler select { font: inherit; min-height: 36px; padding: .15rem .3rem; border: 1px solid #8395A7; border-radius: 6px; background: #fff; }
+.dj-sahne.durdu * { animation-play-state: paused !important; }
+.dj-sahne.durgun * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .dj-sahne * { animation: none !important; transition: none !important; } }
+
+/* Test */
+.dj-soru-ust { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+.dj-soru-no { font-weight: 700; color: var(--koyu); }
+.dj-soru-kok { font-size: 1rem; }
+.dj-sec-liste { list-style: none; padding: 0; margin: .6rem 0; display: grid; gap: .5rem; }
+.dj-sec { width: 100%; text-align: left; display: flex; gap: .6rem; align-items: flex-start; padding: .6rem .7rem; min-height: 48px;
+  border: 2px solid var(--cizgi); border-radius: 8px; background: #fff; color: var(--metin); cursor: pointer; line-height: 1.4; }
+.dj-sec:hover:not(:disabled) { border-color: var(--vurgu); background: var(--acik); }
+.dj-sec .dj-harf { flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--acik); color: var(--koyu); font-weight: 700; display: grid; place-items: center; }
+.dj-sec:disabled { cursor: default; color: var(--metin); opacity: 1; }
+.dj-sec.secildi { border-color: var(--koyu); }
+.dj-sec.dogru { border-color: var(--dogru); background: var(--dogru-z); }
+.dj-sec.yanlis { border-color: var(--yanlis); background: var(--yanlis-z); }
+.dj-sec .dj-isaret { margin-left: auto; font-weight: 700; white-space: nowrap; }
+.dj-sec.dogru .dj-isaret { color: var(--dogru); }
+.dj-sec.yanlis .dj-isaret { color: var(--yanlis); }
+.dj-gb { border-radius: 8px; padding: .6rem .8rem; margin: .5rem 0; border-left: 5px solid; }
+.dj-gb.dogru { background: var(--dogru-z); border-color: var(--dogru); }
+.dj-gb.yanlis { background: var(--yanlis-z); border-color: var(--yanlis); }
+.dj-gb h3 { margin: 0 0 .25rem; font-size: 1rem; }
+.dj-gb.dogru h3 { color: var(--dogru); }
+.dj-gb.yanlis h3 { color: var(--yanlis); }
+.dj-sonuc-puan { font-size: 2rem; font-weight: 700; color: var(--koyu); margin: .2rem 0; }
+.dj-bolum { color: var(--soluk); }
+
+/* Sıralama */
+.dj-sira { list-style: none; padding: 0; margin: .6rem 0; }
+.dj-sira > li { position: relative; }
+.dj-sira > li + li::before { content: "↓"; display: block; text-align: center; color: var(--soluk); font-size: 1.1rem; line-height: 1.2; }
+.dj-kartsira { display: grid; grid-template-columns: auto 1fr; gap: .2rem .6rem; align-items: start; background: #fff; border: 2px solid var(--cizgi); border-radius: 8px; padding: .5rem .6rem; }
+.dj-kartsira.secili { border-color: var(--vurgu); box-shadow: 0 0 0 3px rgba(31,120,180,.18); }
+.dj-kartsira.surukleniyor { opacity: .6; }
+.dj-kartsira.dogru { border-color: var(--dogru); background: var(--dogru-z); }
+.dj-kartsira.yanlis { border-color: var(--yanlis); background: var(--yanlis-z); }
+.dj-kutuno { grid-row: span 2; width: 2rem; height: 2rem; border-radius: 6px; background: var(--koyu); color: #fff; display: grid; place-items: center; font-weight: 700; }
+.dj-kartad { font-weight: 700; color: var(--koyu); display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+.dj-tutamak { touch-action: none; cursor: grab; color: var(--soluk); font-size: 1.2rem; line-height: 1; padding: .2rem .3rem; border-radius: 4px; user-select: none; }
+.dj-kartmetin { font-size: .9rem; color: var(--metin); grid-column: 2; }
+.dj-kartdurum { font-size: .85rem; font-weight: 700; grid-column: 2; }
+.dj-kartsira.dogru .dj-kartdurum { color: var(--dogru); }
+.dj-kartsira.yanlis .dj-kartdurum { color: var(--yanlis); }
+.dj-kartdenetim { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin-top: .2rem; }
+.dj-kartdenetim select { min-height: 40px; border-radius: 6px; border: 1px solid var(--cizgi); padding: 0 .4rem; background: #fff; }
+.dj-bitis { margin-top: .2rem; text-align: center; font-weight: 700; color: var(--dogru); border: 2px dashed var(--dogru); border-radius: 30px; padding: .45rem; background: #fff; }
+.dj-mesaj { border-radius: 8px; padding: .6rem .8rem; margin: .5rem 0; border-left: 5px solid var(--uyari); background: var(--uyari-z); }
+.dj-mesaj.basari { border-color: var(--dogru); background: var(--dogru-z); }
+.dj-mesaj p { margin: .25rem 0; }
+
+/* Simülatör */
+.dj-form { display: grid; gap: .7rem; margin: .5rem 0; }
+@media (min-width: 720px) { .dj-form.iki { grid-template-columns: 1fr 1fr; } }
+.dj-alan label, .dj-alan legend { font-weight: 600; color: var(--koyu); display: block; margin-bottom: .2rem; }
+.dj-alan select { width: 100%; min-height: 44px; border-radius: 8px; border: 1px solid var(--cizgi); padding: 0 .5rem; background: #fff; }
+.dj-alan input[type=range] { width: 100%; min-height: 36px; }
+.dj-alan fieldset, fieldset.dj-alan { border: 1px solid var(--cizgi); border-radius: 8px; padding: .4rem .7rem .6rem; margin: 0; }
+.dj-radyo { display: flex; flex-wrap: wrap; gap: .2rem 1rem; }
+.dj-radyo label { font-weight: 400; color: var(--metin); display: inline-flex; gap: .35rem; align-items: center; min-height: 40px; cursor: pointer; }
+.dj-deger { font-weight: 700; color: var(--vurgu); }
+.dj-sonuc { border: 2px solid var(--koyu); border-radius: var(--yaricap); padding: .7rem .8rem; background: #fff; margin-top: .6rem; }
+.dj-sonuc h3 { margin-top: 0; }
+.dj-etiket { display: inline-block; font-size: .78rem; font-weight: 700; border-radius: 4px; padding: .05rem .4rem; }
+.dj-etiket.anot { background: var(--yanlis); color: #fff; }
+.dj-etiket.katot { background: var(--vurgu); color: #fff; }
+.dj-model { display: inline-block; font-size: .78rem; font-weight: 700; color: var(--uyari); background: var(--uyari-z); border: 1px solid #E5C07B; border-radius: 4px; padding: .05rem .45rem; }
+@media (max-width: 480px) {
+  main { padding: .5rem .3rem 2rem; }
+  .dj-oge { padding: .6rem .45rem; }
+  .dj-tablo { font-size: .8rem; }
+  .dj-tablo th, .dj-tablo td { padding: .25rem .3rem; hyphens: auto; }
+}
+
+/* k5.css */
+/* 5. öğrenme birimi: animasyon ve galvanik seri biçimleri.
+   Kural: Her öğenin hareketsiz (temel) konumu, adımın son görüntüsüdür. Hareket yalnızca ekleme yapar;
+   durdurulduğunda ya da "hareketi azalt" seçiliyken sahne eksiksiz görünür. */
+.dj-sahne svg text { font-family: "Segoe UI", Calibri, Arial, sans-serif; }
+@keyframes k5-belir { from { opacity: 0; } to { opacity: 1; } }
+/* temel konumun iki yanında akış: elektron, iyon */
+@keyframes k5-kay { 0% { transform: translate(calc(var(--dx, 0px) * -1), calc(var(--dy, 0px) * -1)); opacity: 0; }
+  20%, 80% { opacity: 1; } 100% { transform: translate(var(--dx, 0px), var(--dy, 0px)); opacity: 0; } }
+/* uzaktan gelip temel konumda kalma */
+@keyframes k5-gel { from { transform: translate(var(--dx, 0px), var(--dy, 0px)); opacity: 0; } 15% { opacity: 1; } to { transform: translate(0, 0); opacity: 1; } }
+@keyframes k5-buyu { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.k5-belir { animation: k5-belir 1s ease both; }
+.k5-kay { animation: k5-kay 2.6s linear infinite; }
+.k5-gel { animation: k5-gel 4s ease-out both; }
+.k5-buyu { transform-box: fill-box; transform-origin: center; animation: k5-buyu 6s ease-out both; }
+
+/* galvanik seri */
+.k5-iki { display: grid; gap: .8rem; }
+@media (min-width: 820px) { .k5-iki { grid-template-columns: 1.1fr 1fr; align-items: start; } }
+.k5-seri { list-style: none; padding: 0; margin: 0; border: 1px solid var(--cizgi); overflow: hidden; background: #fff; }
+.k5-seri li { display: grid; grid-template-columns: 2rem 1fr; gap: .1rem .4rem; align-items: center; padding: .3rem .5rem; border-top: 1px solid #EEF2F6; font-size: .93rem; }
+.k5-seri li:first-child { border-top: 0; }
+.k5-seri .no { color: var(--soluk); font-weight: 700; text-align: right; }
+.k5-seri .k5-rol { grid-column: 2; }
+.k5-seri li.arada { background: #F4F8FB; box-shadow: inset 6px 0 0 #85929E; }
+.k5-seri li.anot { background: var(--yanlis-z); box-shadow: inset 6px 0 0 var(--yanlis); font-weight: 700; }
+.k5-seri li.katot { background: #E8F1F9; box-shadow: inset 6px 0 0 var(--vurgu); font-weight: 700; }
+.k5-seri li.ayni { background: var(--uyari-z); box-shadow: inset 6px 0 0 var(--uyari); font-weight: 700; }
+.k5-uc { font-size: .82rem; font-weight: 700; color: var(--koyu); padding: .3rem .5rem; background: var(--acik); border: 1px solid var(--cizgi); }
+.k5-uc.ust { border-radius: 8px 8px 0 0; border-bottom: 0; }
+.k5-uc.alt { border-radius: 0 0 8px 8px; border-top: 0; }
+.k5-sonuc-blok { margin: .5rem 0; padding-top: .45rem; border-top: 1px solid var(--cizgi); }
+.k5-sonuc-blok:first-of-type { border-top: 0; padding-top: 0; }
+.k5-sonuc-blok h4 { margin: 0 0 .2rem; color: var(--koyu); font-size: .95rem; }
+.k5-deger { font-size: 1.25rem; font-weight: 700; color: var(--koyu); }
+.k5-hesap { font-family: Consolas, "Courier New", monospace; background: var(--zemin); border-radius: 6px; padding: .1rem .35rem; }
+.k5-onleme { margin: .4rem 0 0; padding-left: 1.2rem; }
+.k5-onleme li { margin: .2rem 0; }
+
+</style>
+</head>
+<body>
+<a class="dj-atla" href="#dj-ana">İçeriğe geç</a>
+<div id="dj-uygulama"></div>
+<div id="dj-duyuru" class="dj-gizli" aria-live="polite" aria-atomic="true"></div>
+<noscript><p class="dj-noscript">Bu sayfadaki etkileşimli içerikler için tarayıcınızda JavaScript açık olmalıdır.</p></noscript>
+<script>window.DJ_VERI = {"birim": "5", "birim_adi": "Korozyon", "test": {"baslik": "Öz Değerlendirme Testi", "sorular": [{"no": 1, "kok": "<p>Demir, cevherinden yüksek enerji harcanarak üretilir. Demirin kendiliğinden paslanmasını en iyi açıklayan ifade aşağıdakilerden hangisidir?<\/p>", "secenekler": [{"harf": "A", "metin": "Pas, metali koruyan bir tabaka olduğu için demir ona dönüşmeye eğilimlidir.", "gb": "Pas gözenekli ve dökülen bir tabakadır; metali korumaz, altındaki metal aşınmaya devam eder. 5.1.1 bölümündeki korozyon tanımını yeniden okuyunuz."}, {"harf": "B", "metin": "Metal, üretiminde harcanan enerjiyi kaybederek oksit, hidroksit ya da tuz gibi bileşiklere döner.", "gb": "Korozyonda metal, metalurjide aldığı enerjiyi geri vererek cevherine benzeyen kararlı bileşiklere dönüşür. Bu yüzden korozyon, metal kullanıldığı sürece var olan bir doğa olayıdır."}, {"harf": "C", "metin": "Demir yalnızca yüksek sıcaklıkta oksijenle tepkimeye girdiği için paslanır.", "gb": "Yüksek sıcaklıkta gazlarla doğrudan tepkime kimyasal (kuru) korozyondur ve tufal oluşturur. Günlük hayattaki paslanma ise ortamda su bulunan elektrokimyasal korozyondur. 5.1.2 bölümüne bakınız."}, {"harf": "D", "metin": "Paslanma, doğru yöntemle tamamen ortadan kaldırılabilen bir yüzey kirliliğidir.", "gb": "Korozyon bir yüzey kirliliği değil, metalin ortamla tepkimeye girerek aşınmasıdır. Mühendisin görevi onu tamamen yok etmek değil, hızını kabul edilebilir bir düzeye indirmektir. 5.1.1 bölümüne bakınız."}], "dogru": "B"}, {"no": 2, "kok": "<p>Farklı iki metal parça nemli bir ortamda bir bağlantı elemanıyla birbirine bağlanmıştır. Bu düzende bağlantı elemanı korozyon hücresinin hangi bileşeninin görevini üstlenir?<\/p>", "secenekler": [{"harf": "A", "metin": "Elektrolit", "gb": "Elektrolit, iyonların hareket ettiği nem, yağmur suyu ya da deniz suyu gibi iletken sıvıdır. Bağlantı elemanı ise iki parçayı birleştiren metal bir yoldur. 5.1.2 bölümündeki \"Korozyon Hücresinin Dört Bileşeni\" konusuna bakınız."}, {"harf": "B", "metin": "Katot", "gb": "Katot, elektronların harcandığı bölgedir. Bağlantı elemanının buradaki görevi elektronları bir parçadan diğerine taşımaktır. \"Korozyon Hücresinin Dört Bileşeni\" konusunu yeniden okuyunuz."}, {"harf": "C", "metin": "Metalik iletken yol", "gb": "İki farklı parça söz konusu olduğunda aralarındaki temas ya da bağlantı elemanı, elektronları anottan katoda taşıyan metalik yolu oluşturur."}, {"harf": "D", "metin": "Anot", "gb": "Anot, metalin elektron vererek çözündüğü bölgedir. Hangi metalin aşınacağını galvanik seri gösterir; bağlantı elemanının sorudaki görevi ise elektronları taşımaktır. 5.1.5 bölümündeki galvanik seri konusuna da bakınız."}], "dogru": "C"}, {"no": 3, "kok": "<p>Yüzey alanı 25 cm<sup>2<\/sup> olan bir çelik numune nemli bir ortamda 30 gün (720 saat) bekletilmiş ve 200 mg kütle kaybetmiştir. Çeliğin yoğunluğu 7,87 g/cm<sup>3<\/sup>'tür. KH = 87,6 × W ÷ (D × A × T) eşitliğine ve aşağıdaki tabloya göre hangi ifade doğrudur?<\/p><table class=\"dj-tablo\"><thead><tr><th scope=\"col\">Korozyon hızı (mm/yıl)<\/th><th scope=\"col\">Değerlendirme<\/th><th scope=\"col\">Kullanım önerisi<\/th><\/tr><\/thead><tbody><tr><td>0,1'den az<\/td><td>Çok iyi<\/td><td>Uzun ömürlü parçalarda güvenle kullanılabilir.<\/td><\/tr><tr><td>0,1–0,5<\/td><td>İyi<\/td><td>Korozyon payı bırakılarak kullanılabilir.<\/td><\/tr><tr><td>0,5–1<\/td><td>Orta<\/td><td>Kısa ömürlü ya da kolay değiştirilen parçalarda kullanılabilir.<\/td><\/tr><tr><td>1–5<\/td><td>Zayıf<\/td><td>Koruma yöntemi uygulanmadan kullanılmamalıdır.<\/td><\/tr><tr><td>5'ten fazla<\/td><td>Kullanılamaz<\/td><td>Malzeme ya da ortam değiştirilmelidir.<\/td><\/tr><\/tbody><\/table>", "secenekler": [{"harf": "A", "metin": "Korozyon hızı yaklaşık 0,12 mm/yıl'dır; çelik bu ortamda \"İyi\" sınıfındadır.", "gb": "KH = 87,6 × 200 ÷ (7,87 × 25 × 720) = 17 520 ÷ 141 660 ≈ 0,12 mm/yıl. Bu değer 0,1–0,5 aralığındadır; çelik korozyon payı bırakılarak kullanılabilir."}, {"harf": "B", "metin": "Korozyon hızı yaklaşık 0,97 mm/yıl'dır; çelik bu ortamda \"Orta\" sınıfındadır.", "gb": "Bu sonuç, paydadaki yoğunluk (D = 7,87 g/cm<sup>3<\/sup>) unutulduğunda bulunur. Eşitlikteki her harfin karşılığını 5.1.3 bölümündeki \"Korozyon Hızının Hesaplanması\" konusundan kontrol ediniz."}, {"harf": "C", "metin": "Korozyon hızı yaklaşık 3,0 mm/yıl'dır; çelik bu ortamda \"Zayıf\" sınıfındadır.", "gb": "Bu sonuç, süre saat yerine gün olarak (30) yazıldığında bulunur. Eşitlikte T, deney süresinin saat cinsinden değeridir. 5.1.3 bölümündeki örnek çözümü inceleyiniz."}, {"harf": "D", "metin": "Korozyon hızı yaklaşık 0,0001 mm/yıl'dır; çelik bu ortamda \"Çok iyi\" sınıfındadır.", "gb": "Bu sonuç, kütle kaybı miligram yerine gram olarak (0,2) yazıldığında bulunur. Eşitlikte W, miligram cinsinden kütle kaybıdır. 5.1.3 bölümündeki \"Korozyon Hızının Hesaplanması\" konusunu yeniden okuyunuz."}], "dogru": "A"}, {"no": 4, "kok": "<p>Deniz kıyısındaki paslanmaz çelik bir korkuluğun bakımı yapılmaktadır. Aşağıdaki uygulamalardan hangisi çukurcuk korozyonu riskini artırır?<\/p>", "secenekler": [{"harf": "A", "metin": "Korkuluktaki tuz ve kirin düzenli olarak yıkanması", "gb": "Tuz, kir ve tortuların düzenli yıkanması, pasif filmi delen klorür iyonlarını yüzeyden uzaklaştırır ve çukurcuk korozyonunu önler. 5.1.4 bölümündeki önleme yöntemlerine bakınız."}, {"harf": "B", "metin": "Suyun durgun kalabileceği ceplerin ortadan kaldırılması", "gb": "Durgun su, kir birikintileri ve tortular çukurcuk korozyonunu kolaylaştırır. Bu cepleri ortadan kaldırmak riski azaltır."}, {"harf": "C", "metin": "Ortama uygun, PREN değeri yeterli bir paslanmaz çelik kalitesinin seçilmesi", "gb": "PREN değeri yüksek çelikler çukurcuk korozyonuna daha dayanıklıdır. Deniz ortamında molibden içeren 316 kalitenin tercih edilmesi bu yüzdendir."}, {"harf": "D", "metin": "Yüzeyin çelik tel fırçayla fırçalanarak temizlenmesi", "gb": "Çelik fırça ve zımparalar paslanmaz çeliğin yüzeyinde demir tozu bırakır. Ders kitabı, bu araçların paslanmaz çelik üzerinde kullanılmamasını önerir."}], "dogru": "D"}, {"no": 5, "kok": "<p>Deniz suyunda, gümüş/gümüş klorür referans elektroduna göre ölçülen yaklaşık potansiyeller şöyledir: çinko –1,0 V, çelik –0,6 V, bakır –0,3 V. Bu üç metalden oluşturulabilecek çiftlerden hangisinde potansiyel farkı en büyüktür ve bu çiftte hangi metal anot olur?<\/p>", "secenekler": [{"harf": "A", "metin": "Çinko–çelik çifti; anot çelik; fark yaklaşık 0,4 V", "gb": "Çinko–çelik çiftinde fark yaklaşık 0,4 V'tur, ancak en büyük fark bu değildir. Ayrıca anot, potansiyeli daha negatif olan ve galvanik seride üstte bulunan çinkodur."}, {"harf": "B", "metin": "Çinko–bakır çifti; anot çinko; fark yaklaşık 0,7 V", "gb": "Fark (–0,3) – (–1,0) = 0,7 V'tur. Çinko–çelik çiftinde fark 0,4 V, çelik–bakır çiftinde 0,3 V'tur. Galvanik seride üstte bulunan çinko anot olur ve aşınır."}, {"harf": "C", "metin": "Çelik–bakır çifti; anot bakır; fark yaklaşık 0,9 V", "gb": "Potansiyeller işaretleri dikkate alınmadan toplanmış (0,6 + 0,3) ve anot yanlış seçilmiştir. Bu çiftte fark (–0,3) – (–0,6) = 0,3 V'tur ve potansiyeli daha negatif olan çelik anot olur. En büyük fark ise çinko ile bakır arasındadır."}, {"harf": "D", "metin": "Çelik–bakır çifti; anot çelik; fark yaklaşık 0,3 V", "gb": "Bu çiftte anot gerçekten çeliktir, ancak fark yalnızca yaklaşık 0,3 V'tur. Bu üç metal arasında seride birbirinden en uzak olanlar çinko ile bakırdır. 5.1.5 bölümündeki galvanik seriye bakınız."}], "dogru": "B"}, {"no": 6, "kok": "<p>Deniz suyuyla ıslanan büyük bir paslanmaz çelik levha, karbon çeliğinden yapılmış küçük perçinlerle tutturulmuştur. Galvanik seride \"Paslanmaz çelik (pasif hâl)\", \"Karbon çeliği, dökme demir\" satırının altında yer alır. Bu bağlantıyla ilgili aşağıdakilerden hangisi doğrudur?<\/p>", "secenekler": [{"harf": "A", "metin": "Perçinler küçük bir anot olur ve büyük katot karşısında hızla aşınır.", "gb": "Seride üstte bulunan karbon çeliği anot olur. Katodun alanı anoda göre ne kadar büyükse küçük anot o kadar hızlı aşınır. Bu yüzden bağlantı elemanları, birleştirilen parçalarla aynı ya da daha soy metalden seçilmelidir."}, {"harf": "B", "metin": "Paslanmaz çelik levha anot olur ve geniş yüzeyi boyunca yavaşça aşınır.", "gb": "İki metal bağlandığında galvanik seride üstte olan anot olur. Paslanmaz çelik (pasif hâl) karbon çeliğinin altında olduğu için katottur ve korunur. 5.1.5 bölümündeki galvanik seriyi yeniden inceleyiniz."}, {"harf": "C", "metin": "Perçinler anot olur, ancak alanları küçük olduğu için aşınma yavaş ilerler.", "gb": "Anot doğru belirlenmiş, ancak alan etkisi ters yorumlanmıştır. Katodun alanı anoda göre ne kadar büyükse küçük anot o kadar hızlı aşınır. 5.1.5 bölümündeki \"Alan etkisi\" paragrafını okuyunuz."}, {"harf": "D", "metin": "İki malzeme de çelik olduğu için aralarında galvanik korozyon oluşmaz.", "gb": "Karbon çeliği ile paslanmaz çelik galvanik seride farklı satırlarda bulunur. Farklı iki metal, elektrolit ve elektriksel temas bir arada olduğu için galvanik korozyon oluşur."}], "dogru": "A"}, {"no": 7, "kok": "<p>321 kalite paslanmaz çeliğin bileşiminde titanyum bulunur. Titanyumun bu çeliği taneler arası korozyona karşı korumasının nedeni aşağıdakilerden hangisidir?<\/p>", "secenekler": [{"harf": "A", "metin": "Titanyum, çeliğin karbon oranını %0,03'ün altına düşürür.", "gb": "Karbon oranının %0,03'ün altında olması düşük karbonlu (L) kalitelerin, örneğin 304L ve 316L çeliklerin özelliğidir. 5.1.6 bölümündeki önleme yöntemlerini karşılaştırınız."}, {"harf": "B", "metin": "Titanyum, kurban anot gibi kendisi aşınarak çeliği korur.", "gb": "Kurban anot, korunacak yapıya bağlanan daha aktif bir metaldir; çelik yapılar için çinko, alüminyum ve magnezyum alaşımları kullanılır. Titanyum burada bir alaşım elementidir. 5.1.6 ve 5.2.4 bölümlerine bakınız."}, {"harf": "C", "metin": "Titanyum karbonu kromdan önce kendine bağlar; tane sınırlarında krom karbür oluşmaz ve krom azalmaz.", "gb": "Hassaslaşmada karbon kromla birleşerek tane sınırlarında krom karbür oluşturur ve sınırların yanında krom oranı %12'nin altına düşer. 321 kalitedeki titanyum karbonu kromdan önce kendine bağlar."}, {"harf": "D", "metin": "Titanyum, tane sınırlarında kalın bir krom karbür tabakası oluşturarak sınırları güçlendirir.", "gb": "Krom karbür çökeltileri koruyucu değildir. Çevrelerindeki bölgede kromu azaltarak pasif film oluşmasını engellerler. 5.1.6 bölümündeki hassaslaşma açıklamasını yeniden okuyunuz."}], "dogru": "C"}, {"no": 8, "kok": "<p>Bir gaz türbininin sıcak gazlarla temas eden bir parçası için malzeme seçilecektir. Ders kitabındaki malzeme seçimi tablosu dikkate alındığında en uygun seçenek aşağıdakilerden hangisidir?<\/p>", "secenekler": [{"harf": "A", "metin": "Boyalı karbon çeliği", "gb": "Boyalı karbon çeliği, tabloda korozyon hızının düşük olduğu kuru iç ortamlar için önerilir. Sıcak gazlarla temas eden parça kuru (kimyasal) korozyona maruz kalır. 5.2.1 bölümündeki tabloya bakınız."}, {"harf": "B", "metin": "Patinalı çelik", "gb": "Patinalı çelik, kırsal ve kentsel atmosferde yüzeyinde sıkı yapışan koruyucu bir pas tabakası oluşturduğu için önerilir; tabloda yüksek sıcaklık için önerilmez."}, {"harf": "C", "metin": "Plastik ya da kompozit malzeme", "gb": "Plastikler ve kompozitler elektrokimyasal korozyona uğramaz, ancak ısı karşısında zamanla bozulur. Bu nedenle sıcak gazlarla temas eden bir parça için uygun değildir."}, {"harf": "D", "metin": "Nikel alaşımı", "gb": "Tablo, yüksek sıcaklık ortamı için ısıya dayanıklı paslanmaz çelikleri ve nikel alaşımlarını önerir. Bu ortamda kuru korozyona karşı krom, alüminyum ve silisyum içeren alaşımlar kullanılır."}], "dogru": "D"}, {"no": 9, "kok": "<p>Kapalı bir elektronik kabinin içindeki metal yüzeylerde sabahları su damlacıkları oluştuğu görülmektedir. Bu yoğuşmayı önlemek için ders kitabındaki tasarım ilkelerine uygun önlem aşağıdakilerden hangisidir?<\/p>", "secenekler": [{"harf": "A", "metin": "Kabinin yalnızca dış yüzeyini yeniden boyamak", "gb": "Su damlacıkları kabinin içinde oluşan yoğuşmadan kaynaklanır. Dış yüzeyin boyanması iç yüzeylerdeki yoğuşmayı önlemez. 5.2.2 bölümündeki tasarım ilkelerine bakınız."}, {"harf": "B", "metin": "Kabini havalandırmak, gerekirse içine nem alıcı koymak", "gb": "\"Yoğuşmayı önleyiniz\" ilkesine göre elektronik kabinlerde ve kapalı hacimlerde havalandırma sağlanır, gerekirse nem alıcı kullanılır. Böylece yüzeyde elektrolit görevi görecek su filmi oluşmaz."}, {"harf": "C", "metin": "Kabinin bakım kapaklarını kaldırıp içini tamamen erişilemez hâle getirmek", "gb": "Ders kitabı bakım ve muayene için erişim sağlanmasını önerir: Göremediğiniz ve ulaşamadığınız bir yüzeyi koruyamazsınız. Yoğuşma ise havalandırmayla önlenir."}, {"harf": "D", "metin": "Kabinin metal parçalarına korozyon payı eklemek", "gb": "Korozyon payı bırakmak bir tasarım tedbiridir, ancak üniform korozyonla kaybedilecek kalınlığı karşılamak için eklenir; yoğuşmayı önlemez. Bu sorunda nemin kaynağına yönelik bir tedbir gerekir."}], "dogru": "B"}, {"no": 10, "kok": "<p>Pahalı ve kaliteli bir boya, yağlı ve paslı bir çelik yüzeye doğrudan uygulanmıştır. Birkaç ay sonra boya kabararak kalkmıştır. Bunun en olası nedeni aşağıdakilerden hangisidir?<\/p>", "secenekler": [{"harf": "A", "metin": "Yüzey hazırlığı yapılmadığı için boya, yağlı ve paslı yüzeye yapışamamıştır.", "gb": "Yüzey hazırlığı, kaplama ömrünü en çok etkileyen adımdır. Yağ, kir, pas ve tufal temizlenmeden uygulanan kaplama yapışmaz ve kabararak kalkar."}, {"harf": "B", "metin": "Boya, kendisi aşınarak çeliği koruyan bir kurban kaplama olduğu için tükenmiştir.", "gb": "Boyalar, metal ile ortam arasında engel oluşturan organik kaplamalardır. Engel ile birlikte kurban koruma da sağlayanlar çinko tozu içeren astarlardır. 5.2.3 bölümündeki organik kaplamalar konusuna bakınız."}, {"harf": "C", "metin": "Boya kaliteli olduğu için sorun boyada değil, çeliğin galvanik serideki yerindedir.", "gb": "Ders kitabı, bir kaplamanın koruma gücünü yalnızca kaplama malzemesinin belirlemediğini vurgular. İlkelere uyulmazsa en pahalı kaplama bile kısa sürede bozulur. 5.2.3 bölümündeki \"Başarılı Bir Kaplamanın İlkeleri\" konusunu okuyunuz."}, {"harf": "D", "metin": "Yüzeydeki pas koruyucu bir tabaka olduğu için boya gereksiz kalmış ve dökülmüştür.", "gb": "Pas gözenekli ve dökülen bir tabakadır; metali korumaz. Pas temizlenmeden yapılan kaplama yüzeye yapışmaz. 5.1.1 ve 5.2.3 bölümlerine bakınız."}], "dogru": "A"}, {"no": 11, "kok": "<p>Boyalı çelik bir gemi gövdesine ayrıca kurban anotlar takılmıştır. Bu iki yöntemin birlikte kullanılmasıyla ilgili aşağıdakilerden hangisi doğrudur?<\/p>", "secenekler": [{"harf": "A", "metin": "Kurban anotlar takıldıktan sonra boyaya gerek kalmaz; boya yalnızca görünüş içindir.", "gb": "Katodik koruma kaplamanın yerine değil, onunla birlikte kullanılır. Boya, yüzeyin büyük bölümünü korur. 5.2.4 bölümüne bakınız."}, {"harf": "B", "metin": "Kurban anotlar, boyayı galvanik seride daha soy hâle getirerek korur.", "gb": "Kurban anot, kendisi aşınarak korunacak metal yapıya elektron sağlar ve yapıyı katot hâline getirir. Boya ise elektrolitin metale ulaşmasını engelleyen bir kaplamadır."}, {"harf": "C", "metin": "Boya, kurban anotların daha hızlı tükenmesine yol açarak korumayı güçlendirir.", "gb": "Boya ile birlikte kullanıldığında gereken akım azalır ve anotlar daha uzun ömürlü olur. 5.2.4 bölümündeki ilgili paragrafı okuyunuz."}, {"harf": "D", "metin": "Boya yüzeyin büyük bölümünü korur; kurban anotlar boyadaki çizik ve gözeneklerde açıkta kalan metali korur.", "gb": "Katodik koruma kaplamayla birlikte kullanılır. Böylece hem gereken akım azalır hem de anotlar daha uzun ömürlü olur."}], "dogru": "D"}, {"no": 12, "kok": "<p>Kütlesi 6 kg olan bir çinko anot ortalama 0,1 A akım vermektedir. Çinkonun elektrokimyasal kapasitesi 780 A·h/kg, kullanım oranı 0,85'tir. Ömür (yıl) = m × C × u ÷ (I × 8760) eşitliğine göre anodun ömrü yaklaşık kaç yıldır?<\/p>", "secenekler": [{"harf": "A", "metin": "5,3", "gb": "Bu sonuç, kullanım oranı (u = 0,85) unutulduğunda bulunur. Anot tamamen tükenmeden değiştirildiği için kullanım oranı hesapta çarpan olarak yer alır."}, {"harf": "B", "metin": "6,3", "gb": "Bu sonuç, kullanım oranıyla çarpılacak yerde ona bölündüğünde bulunur. Eşitliği 5.2.4 bölümündeki örnek çözümle karşılaştırınız."}, {"harf": "C", "metin": "4,5", "gb": "Ömür = 6 × 780 × 0,85 ÷ (0,1 × 8760) = 3978 ÷ 876 ≈ 4,5 yıl."}, {"harf": "D", "metin": "45,4", "gb": "Bu sonuç, akım 0,1 A yerine 0,01 A alındığında bulunur; sonuçta on kat hata vardır. Ondalık basamakları yeniden kontrol ediniz."}], "dogru": "C"}], "bantlar": [{"en_az": 10, "en_cok": 12, "mesaj": "Korozyonun oluşumu ve korozyondan korunma yöntemleriyle ilgili temel bilgileri büyük ölçüde öğrendiniz. Yanlış cevapladığınız soru varsa geri bildirimini yeniden okuyunuz."}, {"en_az": 6, "en_cok": 9, "mesaj": "Temel kavramların bir bölümünü öğrendiniz. Aşağıda listelenen konuları ders kitabından yeniden çalışınız ve testi tekrar çözünüz."}, {"en_az": 0, "en_cok": 5, "mesaj": "Bu öğrenme biriminin konularını yeniden çalışmanız yararlı olacaktır. Aşağıda listelenen konuları ders kitabından sırayla okuyunuz, bölüm içindeki çalışmaları tekrar yapınız ve testi yeniden çözünüz."}], "konular": {"1": "Korozyonun kendiliğinden gerçekleşmesi <span class=\"dj-bolum\">(5.1.1. Korozyon Kavramı ve Önemi)<\/span>", "2": "Korozyon hücresinin dört bileşeni <span class=\"dj-bolum\">(5.1.2. Korozyonun Oluşum Mekanizması)<\/span>", "3": "Korozyon hızının hesaplanması ve değerlendirilmesi <span class=\"dj-bolum\">(5.1.3. Üniform (Genel) Korozyon)<\/span>", "4": "Çukurcuk korozyonunun önlenmesi <span class=\"dj-bolum\">(5.1.4. Çukurcuk (Oyuk) Korozyonu)<\/span>", "5": "Galvanik seri ve potansiyel farkı <span class=\"dj-bolum\">(5.1.5. Galvanik Korozyon)<\/span>", "6": "Alan etkisi <span class=\"dj-bolum\">(5.1.5. Galvanik Korozyon)<\/span>", "7": "Hassaslaşma ve önlenmesi <span class=\"dj-bolum\">(5.1.6. Taneler Arası Korozyon)<\/span>", "8": "Ortama göre malzeme seçimi <span class=\"dj-bolum\">(5.2.1. Korozyona Dayanıklı Malzeme Seçimi)<\/span>", "9": "Yoğuşmayı önleyen tasarım tedbirleri <span class=\"dj-bolum\">(5.2.2. Tasarımda Alınacak Tedbirler)<\/span>", "10": "Başarılı bir kaplamanın ilkeleri <span class=\"dj-bolum\">(5.2.3. Kaplama ile Korunma)<\/span>", "11": "Katodik korumanın kaplamayla birlikte kullanılması <span class=\"dj-bolum\">(5.2.4. Katodik Koruma ve Anot Kullanımı)<\/span>", "12": "Kurban anot ömrünün hesaplanması <span class=\"dj-bolum\">(5.2.4. Katodik Koruma ve Anot Kullanımı)<\/span>"}}, "senaryo": [{"h2": "", "h3": "", "tablolar": [{"bas": ["Kitaptaki vaat", "Karşılayan öğe", "Bu belgedeki bölüm"], "satirlar": [["Korozyon hücresinin çalışmasını adım adım gösteren animasyon", "Altyazılı, adım adım oynatılan animasyon", "1. Korozyon Hücresi Animasyonu"], ["Metal çiftlerini seçerek anodu ve potansiyel farkını bulabileceğiniz sanal galvanik seri", "Etkileşimli galvanik seri", "2. Sanal Galvanik Seri"], ["Anlık geri bildirim veren öz değerlendirme testi", "12 soruluk test; içerik K5-07a belgesindedir", "3. Öz Değerlendirme Testi"], ["Videoların altyazılı, metinlerin ekran okuyucu ile okunabilir olması", "Her öğenin erişilebilirlik bölümü ve ortak kurallar", "4. Ortak Erişilebilirlik Kuralları"]], "duz": [["Korozyon hücresinin çalışmasını adım adım gösteren animasyon", "Altyazılı, adım adım oynatılan animasyon", "1. Korozyon Hücresi Animasyonu"], ["Metal çiftlerini seçerek anodu ve potansiyel farkını bulabileceğiniz sanal galvanik seri", "Etkileşimli galvanik seri", "2. Sanal Galvanik Seri"], ["Anlık geri bildirim veren öz değerlendirme testi", "12 soruluk test; içerik K5-07a belgesindedir", "3. Öz Değerlendirme Testi"], ["Videoların altyazılı, metinlerin ekran okuyucu ile okunabilir olması", "Her öğenin erişilebilirlik bölümü ve ortak kurallar", "4. Ortak Erişilebilirlik Kuralları"]]}], "paragraflar": ["Bu belge, ders kitabındaki \"Öğrendiklerinizi Dijital Ortamda Pekiştiriniz\" kutusunda öğrenciye söz verilen üç etkileşimli içeriğin yapım senaryolarını verir. Kutu uzun sürümde performans görevinden sonra, kısa sürümde 5.1 bölümünün sonunda yer alır; iki kopyadaki liste aynıdır. Aşağıda yalnızca kutuda sayılan öğeler hazırlanmıştır. Bütün bilgi ve sayısal değerler ders kitabından alınmıştır; kitapta bulunmayan bir değer eklenmemiştir.", "Bu senaryolara göre hazırlanmış çalışan sürüm <strong>dijital<\/strong> klasöründeki <strong>K5-07_dijital_icerik.html<\/strong> dosyasıdır. Dosya tek parçadır ve internet bağlantısı gerektirmez; bilgisayarda ve telefonda tarayıcıyla açılır. Animasyon sessizdir; anlatımın tamamı altyazı olarak verilir, oynatma hızı düşürülebilir ve tam metin dökümü sunulur. Sahne anlatımları, simülatör mesajları ve test metinleri bu belgeden ve K5-07a belgesinden doğrudan alınmıştır; belgede bir metin değiştirilirse HTML dosyası yeniden derlenmelidir."], "maddeler": []}, {"h2": "1. Korozyon Hücresi Animasyonu", "h3": "Amaç ve kitaptaki ilgili bölüm", "tablolar": [], "paragraflar": ["Elektrokimyasal korozyonun nasıl gerçekleştiğini adım adım göstermek: korozyon hücresinin dört bileşeni, anot ve katot tepkimeleri, pasın oluşumu, elektron akışı ile geleneksel akım yönü, su damlası (Evans damlası) örneği ve bileşenlerden biri ortadan kaldırıldığında korozyonun durması. İlgili bölüm 5.1.2. Korozyonun Oluşum Mekanizması'dır (\"Korozyon Hücresinin Dört Bileşeni\", \"Pasın Oluşumu\", su damlası deneyi ve \"Fizik ile Bağlantı: Elektron Akışı ve Akım Yönü\" kutusu). Son sahne 5.2 bölümünün giriş paragrafına bağlanır."], "maddeler": []}, {"h2": "1. Korozyon Hücresi Animasyonu", "h3": "Hedef süre", "tablolar": [], "paragraflar": ["Yaklaşık 4 dakika (10 sahne). Her sahne bir \"adım\"dır ve sonunda duraklama noktası bulunur."], "maddeler": []}, {"h2": "1. Korozyon Hücresi Animasyonu", "h3": "Sahne akışı", "tablolar": [{"bas": ["Sahne", "Görüntü", "Anlatım ve altyazı metni", "Süre"], "satirlar": [["1", "Açık havada paslanmış bir demir parmaklık. Ardından döngü şeması: cevher, enerji harcanarak metale dönüşür; metal enerji kaybederek yeniden oksit ve hidroksit gibi bileşiklere döner.", "Demir, cevherinden yüksek enerji harcanarak üretilir. Fırsat bulduğunda bu enerjiyi geri verir ve yeniden kararlı bileşiklere döner. Bu olaya korozyon denir. Demir ve çeliğin korozyonuna günlük dilde paslanma diyoruz.", "0:20"], ["2", "İki panel. Solda kızgın bir çelik parçanın yüzeyinde koyu renkli, pul pul kalkan tufal; sağda çelik yüzeyde bir su damlası. Panellerin altında \"Kimyasal (kuru) korozyon\" ve \"Elektrokimyasal (sulu) korozyon\" yazıları.", "Korozyon iki yolla gerçekleşir. Yüksek sıcaklıkta metal, gazlarla doğrudan tepkimeye girer. Buna kimyasal ya da kuru korozyon denir. Günlük hayatta gördüğümüz korozyonun büyük çoğunluğu ise elektrokimyasaldır. Bunun için metal yüzeyinde ince bir su filmi bulunması yeterlidir.", "0:25"], ["3", "Çelik yüzeydeki su filmine yakınlaşma. Dört bileşen sırayla belirir ve numaralanır: ① Anot, ② Katot, ③ Elektrolit, ④ Metalik iletken yol. Her etiket numara, yazı ve farklı bir desenle gösterilir.", "Su filminin altında küçük bir pil kurulur. Buna korozyon hücresi denir. Korozyon hücresinin dört bileşeni vardır: anot, katot, elektrolit ve metalik iletken yol. Korozyonun gerçekleşmesi için dördü aynı anda bulunmalıdır.", "0:25"], ["4", "Anot bölgesine yakınlaşma. Demir atomları iyon olarak su filmine geçer; metalde elektronlar kalır. Ekranda \"Fe → Fe<sup>2+<\/sup> + 2e<sup>–<\/sup>\" yazılır.", "Anot, metalin aşındığı bölgedir. Burada demir atomları elektron vererek demir iki artı iyonları hâlinde suya geçer. Her demir atomu iki elektron bırakır.", "0:20"], ["5", "Elektronlar metal içinde anottan katoda oklarla akar. Katot bölgesinde oksijen ve su elektronları alır, hidroksit iyonları oluşur. Ekranda \"O<sub>2<\/sub> + 2H<sub>2<\/sub>O + 4e<sup>–<\/sup> → 4OH<sup>–<\/sup>\" yazılır.", "Anotta açığa çıkan elektronlar metalin içinden katoda akar. Bu elektronları metalik iletken yol taşır. Katot, elektronların harcandığı ve korunan bölgedir. Suda çözünmüş oksijen bulunan nötr ortamlarda bu elektronları oksijen ve su alır; hidroksit iyonları oluşur.", "0:25"], ["6", "Elektrolitte Fe<sup>2+<\/sup> ve OH<sup>–<\/sup> iyonları birbirine doğru hareket edip birleşir. Ekranda sırayla \"Fe<sup>2+<\/sup> + 2OH<sup>–<\/sup> → Fe(OH)<sub>2<\/sub>\", \"demir(III) hidroksit\" ve \"Fe<sub>2<\/sub>O<sub>3<\/sub>·nH<sub>2<\/sub>O (pas)\" yazılır. Yüzeyde kırmızımsı kahverengi, gözenekli bir tabaka büyür.", "Elektrolit, iyonların hareket ettiği iletken sıvıdır. Anottan gelen demir iyonları ile katotta oluşan hidroksit iyonları elektrolitte karşılaşır ve demir iki hidroksiti oluşturur. Bu bileşik havadaki oksijenle demir üç hidroksite dönüşür, zamanla su kaybeder ve pası oluşturur. Pas gözeneklidir ve dökülür. Altındaki metali korumaz.", "0:30"], ["7", "Aynı hücrede iki ok türü: kesikli oklar elektron akışını (metal içinde anottan katoda), düz oklar geleneksel akımı (metal içinde katottan anoda, elektrolit içinde anottan katoda) gösterir. Oklar renkle birlikte desen ve etiketle de ayrılır.", "Elektronlar metal içinde anottan katoda akar. Fizikte kabul edilen geleneksel akım yönü ise bunun tersidir. Geleneksel akım metal içinde katottan anoda, elektrolit içinde ise anottan katoda yönelir. Bu iki yönü karıştırmamak, galvanik korozyon ve katodik koruma sorularını doğru çözmenin anahtarıdır.", "0:30"], ["8", "Çelik levha üzerinde tuzlu su damlasının kesiti. Havadan gelen oksijen okları damlanın kenarlarına iner. Kenarlar \"Katot\", orta \"Anot\" olarak etiketlenir. İki bölge arasında halka biçiminde pas belirir.", "Aynı metal yüzeyinde de hücre kurulabilir. Çelik bir levhaya tuzlu su damlatıldığında damlanın kenarları havadan daha fazla oksijen alır ve katot olur. Oksijenin az ulaştığı damla ortası anot olur ve aşınır. Pas, iki bölgenin arasında halka biçiminde birikir. Bu yüzden dar aralıklar, bağlantı yerleri ve kir altları korozyona daha yatkındır.", "0:30"], ["9", "Hücre yeniden görünür. Üç kısa gösterim art arda oynar: yüzey boyanır ve elektrolit metale ulaşamaz; iki parça arasına yalıtım pulu konur ve metalik yol kesilir; yapı dışarıdan elektron alır ve bütünüyle katot olur. Her gösterimde \"Devre kesildi\" yazısı ve bir simge çıkar.", "Dört bileşenden biri ortadan kaldırıldığında devre kesilir ve korozyon durur. Boya, elektrolitin metale ulaşmasını engeller. Yalıtım pulu, metalik yolu keser. Katodik koruma ise korunacak metali katot yapar. Bu ilke, korozyondan korunma yöntemlerinin temelidir.", "0:30"], ["10", "Dört bileşenin numaralı özet şeması. Altında \"Dört bileşenden biri ortadan kaldırılırsa korozyon hücresi çalışmaz.\" cümlesi.", "Özetleyelim. Anot aşınır, katot korunur. Elektrolit iyonları, metalik yol ise elektronları taşır. Bu dört bileşenden biri ortadan kaldırılırsa korozyon hücresi çalışmaz.", "0:15"]], "duz": [["1", "Açık havada paslanmış bir demir parmaklık. Ardından döngü şeması: cevher, enerji harcanarak metale dönüşür; metal enerji kaybederek yeniden oksit ve hidroksit gibi bileşiklere döner.", "Demir, cevherinden yüksek enerji harcanarak üretilir. Fırsat bulduğunda bu enerjiyi geri verir ve yeniden kararlı bileşiklere döner. Bu olaya korozyon denir. Demir ve çeliğin korozyonuna günlük dilde paslanma diyoruz.", "0:20"], ["2", "İki panel. Solda kızgın bir çelik parçanın yüzeyinde koyu renkli, pul pul kalkan tufal; sağda çelik yüzeyde bir su damlası. Panellerin altında \"Kimyasal (kuru) korozyon\" ve \"Elektrokimyasal (sulu) korozyon\" yazıları.", "Korozyon iki yolla gerçekleşir. Yüksek sıcaklıkta metal, gazlarla doğrudan tepkimeye girer. Buna kimyasal ya da kuru korozyon denir. Günlük hayatta gördüğümüz korozyonun büyük çoğunluğu ise elektrokimyasaldır. Bunun için metal yüzeyinde ince bir su filmi bulunması yeterlidir.", "0:25"], ["3", "Çelik yüzeydeki su filmine yakınlaşma. Dört bileşen sırayla belirir ve numaralanır: ① Anot, ② Katot, ③ Elektrolit, ④ Metalik iletken yol. Her etiket numara, yazı ve farklı bir desenle gösterilir.", "Su filminin altında küçük bir pil kurulur. Buna korozyon hücresi denir. Korozyon hücresinin dört bileşeni vardır: anot, katot, elektrolit ve metalik iletken yol. Korozyonun gerçekleşmesi için dördü aynı anda bulunmalıdır.", "0:25"], ["4", "Anot bölgesine yakınlaşma. Demir atomları iyon olarak su filmine geçer; metalde elektronlar kalır. Ekranda \"Fe → Fe2+ + 2e–\" yazılır.", "Anot, metalin aşındığı bölgedir. Burada demir atomları elektron vererek demir iki artı iyonları hâlinde suya geçer. Her demir atomu iki elektron bırakır.", "0:20"], ["5", "Elektronlar metal içinde anottan katoda oklarla akar. Katot bölgesinde oksijen ve su elektronları alır, hidroksit iyonları oluşur. Ekranda \"O2 + 2H2O + 4e– → 4OH–\" yazılır.", "Anotta açığa çıkan elektronlar metalin içinden katoda akar. Bu elektronları metalik iletken yol taşır. Katot, elektronların harcandığı ve korunan bölgedir. Suda çözünmüş oksijen bulunan nötr ortamlarda bu elektronları oksijen ve su alır; hidroksit iyonları oluşur.", "0:25"], ["6", "Elektrolitte Fe2+ ve OH– iyonları birbirine doğru hareket edip birleşir. Ekranda sırayla \"Fe2+ + 2OH– → Fe(OH)2\", \"demir(III) hidroksit\" ve \"Fe2O3·nH2O (pas)\" yazılır. Yüzeyde kırmızımsı kahverengi, gözenekli bir tabaka büyür.", "Elektrolit, iyonların hareket ettiği iletken sıvıdır. Anottan gelen demir iyonları ile katotta oluşan hidroksit iyonları elektrolitte karşılaşır ve demir iki hidroksiti oluşturur. Bu bileşik havadaki oksijenle demir üç hidroksite dönüşür, zamanla su kaybeder ve pası oluşturur. Pas gözeneklidir ve dökülür. Altındaki metali korumaz.", "0:30"], ["7", "Aynı hücrede iki ok türü: kesikli oklar elektron akışını (metal içinde anottan katoda), düz oklar geleneksel akımı (metal içinde katottan anoda, elektrolit içinde anottan katoda) gösterir. Oklar renkle birlikte desen ve etiketle de ayrılır.", "Elektronlar metal içinde anottan katoda akar. Fizikte kabul edilen geleneksel akım yönü ise bunun tersidir. Geleneksel akım metal içinde katottan anoda, elektrolit içinde ise anottan katoda yönelir. Bu iki yönü karıştırmamak, galvanik korozyon ve katodik koruma sorularını doğru çözmenin anahtarıdır.", "0:30"], ["8", "Çelik levha üzerinde tuzlu su damlasının kesiti. Havadan gelen oksijen okları damlanın kenarlarına iner. Kenarlar \"Katot\", orta \"Anot\" olarak etiketlenir. İki bölge arasında halka biçiminde pas belirir.", "Aynı metal yüzeyinde de hücre kurulabilir. Çelik bir levhaya tuzlu su damlatıldığında damlanın kenarları havadan daha fazla oksijen alır ve katot olur. Oksijenin az ulaştığı damla ortası anot olur ve aşınır. Pas, iki bölgenin arasında halka biçiminde birikir. Bu yüzden dar aralıklar, bağlantı yerleri ve kir altları korozyona daha yatkındır.", "0:30"], ["9", "Hücre yeniden görünür. Üç kısa gösterim art arda oynar: yüzey boyanır ve elektrolit metale ulaşamaz; iki parça arasına yalıtım pulu konur ve metalik yol kesilir; yapı dışarıdan elektron alır ve bütünüyle katot olur. Her gösterimde \"Devre kesildi\" yazısı ve bir simge çıkar.", "Dört bileşenden biri ortadan kaldırıldığında devre kesilir ve korozyon durur. Boya, elektrolitin metale ulaşmasını engeller. Yalıtım pulu, metalik yolu keser. Katodik koruma ise korunacak metali katot yapar. Bu ilke, korozyondan korunma yöntemlerinin temelidir.", "0:30"], ["10", "Dört bileşenin numaralı özet şeması. Altında \"Dört bileşenden biri ortadan kaldırılırsa korozyon hücresi çalışmaz.\" cümlesi.", "Özetleyelim. Anot aşınır, katot korunur. Elektrolit iyonları, metalik yol ise elektronları taşır. Bu dört bileşenden biri ortadan kaldırılırsa korozyon hücresi çalışmaz.", "0:15"]], "sure": [20, 25, 25, 20, 25, 30, 30, 30, 30, 15]}], "paragraflar": ["Anlatım metni seslendirmede ve altyazıda aynen kullanılır. Tepkimeler yalnızca ekranda yazılır; anlatımda okunuşuyla söylenir.", "Toplam süre: 4 dakika 10 saniye."], "maddeler": []}, {"h2": "1. Korozyon Hücresi Animasyonu", "h3": "Adım adım oynatma", "tablolar": [], "paragraflar": [], "maddeler": ["Her sahne bir adımdır. Ekranda \"Adım 3 / 10\" biçiminde konum gösterilir.", "\"Önceki adım\", \"Sonraki adım\" ve \"Adımı yeniden oynat\" düğmeleri bulunur. Her adımın sonunda animasyon kendiliğinden durur; öğrenci isterse kesintisiz oynatmayı seçebilir.", "Tepkime yazıları, o adım bitene kadar ekranda kalır."]}, {"h2": "1. Korozyon Hücresi Animasyonu", "h3": "Erişilebilirlik", "tablolar": [], "paragraflar": [], "maddeler": ["Anlatım metni altyazı olarak birebir kullanılır. Altyazı açılıp kapatılabilir ve görüntüdeki yazıların üstüne binmez.", "Tablodaki \"Görüntü\" sütunu, her adımın ekran okuyucu için metin açıklamasıdır. Animasyonun tam metin dökümü (görüntü açıklamaları ve anlatım) ayrıca sunulur.", "Anot, katot, elektron akışı ve geleneksel akım yalnızca renkle ayırt edilmez; numara, yazı ve ok deseniyle de gösterilir.", "Ekrandaki tepkimelerin okunuşu anlatımda verilir; ekran okuyucu için tepkimelerin metin karşılığı da yazılır (örneğin \"Fe → Fe2+ + 2e–: demir, demir iki artı iyonuna dönüşür ve iki elektron verir\").", "Animasyonda hızlı yanıp sönen öğe kullanılmaz."]}, {"h2": "1. Korozyon Hücresi Animasyonu", "h3": "İş sağlığı ve güvenliği", "tablolar": [], "paragraflar": [], "maddeler": ["Animasyonda deney yapan bir kişi ya da el gösterilirse (örneğin çelik levhaya tuzlu su damlatılan 8. sahne), kişi koruyucu gözlük ve nitril eldiven takmış olarak çizilir.", "2. sahnedeki kızgın çelik parça, yanında korumasız bir kişi olmadan gösterilir."]}, {"h2": "2. Sanal Galvanik Seri", "h3": "Amaç ve kitaptaki ilgili bölüm", "tablolar": [], "paragraflar": ["Öğrenci galvanik seriden iki malzeme seçer. Simülatör hangi malzemenin anot olup aşınacağını, hangisinin katot olup korunacağını gösterir; ders kitabında değeri bulunan çiftler için potansiyel farkını hesaplar ve alan etkisi uyarısını verir. İlgili bölüm 5.1.5. Galvanik Korozyon'dur (galvanik seri görseli, deniz suyundaki potansiyel değerleri, alan etkisi, galvanik korozyonu önleme). Simülatör, \"Galvanik Çiftin Geriliminin Ölçülmesi\" uygulamasından önce ya da sonra kullanılabilir."], "maddeler": []}, {"h2": "2. Sanal Galvanik Seri", "h3": "Hedef süre", "tablolar": [], "paragraflar": ["5–10 dakikalık serbest kullanım."], "maddeler": []}, {"h2": "2. Sanal Galvanik Seri", "h3": "Kitaptaki veriler", "tablolar": [{"bas": ["Sıra", "Galvanik serideki satır", "Ders kitabında verilen potansiyel"], "satirlar": [["1", "Magnezyum ve alaşımları", "Verilmemiştir"], ["2", "Çinko, galvanizli çelik", "Çinko için yaklaşık –1,0 V"], ["3", "Alüminyum alaşımları", "Verilmemiştir"], ["4", "Kadmiyum", "Verilmemiştir"], ["5", "Karbon çeliği, dökme demir", "Çelik için yaklaşık –0,6 V"], ["6", "Paslanmaz çelik (aktif hâl)", "Verilmemiştir"], ["7", "Kurşun, kalay, lehim", "Verilmemiştir"], ["8", "Pirinç (Cu–Zn)", "Verilmemiştir"], ["9", "Bakır, bronz", "Bakır için yaklaşık –0,3 V"], ["10", "Bakır–nikel alaşımları", "Verilmemiştir"], ["11", "Nikel (pasif hâl)", "Verilmemiştir"], ["12", "Paslanmaz çelik (pasif hâl)", "Verilmemiştir"], ["13", "Gümüş", "Verilmemiştir"], ["14", "Titanyum ve alaşımları", "Verilmemiştir"], ["15", "Grafit (karbon lifli kompozit)", "Verilmemiştir"], ["16", "Altın, platin", "Verilmemiştir"]], "duz": [["1", "Magnezyum ve alaşımları", "Verilmemiştir"], ["2", "Çinko, galvanizli çelik", "Çinko için yaklaşık –1,0 V"], ["3", "Alüminyum alaşımları", "Verilmemiştir"], ["4", "Kadmiyum", "Verilmemiştir"], ["5", "Karbon çeliği, dökme demir", "Çelik için yaklaşık –0,6 V"], ["6", "Paslanmaz çelik (aktif hâl)", "Verilmemiştir"], ["7", "Kurşun, kalay, lehim", "Verilmemiştir"], ["8", "Pirinç (Cu–Zn)", "Verilmemiştir"], ["9", "Bakır, bronz", "Bakır için yaklaşık –0,3 V"], ["10", "Bakır–nikel alaşımları", "Verilmemiştir"], ["11", "Nikel (pasif hâl)", "Verilmemiştir"], ["12", "Paslanmaz çelik (pasif hâl)", "Verilmemiştir"], ["13", "Gümüş", "Verilmemiştir"], ["14", "Titanyum ve alaşımları", "Verilmemiştir"], ["15", "Grafit (karbon lifli kompozit)", "Verilmemiştir"], ["16", "Altın, platin", "Verilmemiştir"]]}, {"bas": ["Çift", "Hesap", "Potansiyel farkı"], "satirlar": [["Çinko – bakır", "(–0,3) – (–1,0)", "Yaklaşık 0,7 V (kitapta ayrıca yazılıdır)"], ["Çinko – çelik", "(–0,6) – (–1,0)", "Yaklaşık 0,4 V (kitaptaki değerlerden hesaplanmıştır)"], ["Çelik – bakır", "(–0,3) – (–0,6)", "Yaklaşık 0,3 V (kitaptaki değerlerden hesaplanmıştır)"]], "duz": [["Çinko – bakır", "(–0,3) – (–1,0)", "Yaklaşık 0,7 V (kitapta ayrıca yazılıdır)"], ["Çinko – çelik", "(–0,6) – (–1,0)", "Yaklaşık 0,4 V (kitaptaki değerlerden hesaplanmıştır)"], ["Çelik – bakır", "(–0,3) – (–0,6)", "Yaklaşık 0,3 V (kitaptaki değerlerden hesaplanmıştır)"]]}], "paragraflar": ["Galvanik seri, görseldeki 16 satırla ve görseldeki adlarla aynen verilir. Sıra 1 aktif (anodik) uç, sıra 16 soy (katodik) uçtur. Ekranda görselin notu da yazılır: \"Seri deniz suyu ortamı içindir; sıra ortama göre değişebilir.\"", "Potansiyeller deniz suyunda, gümüş/gümüş klorür referans elektroduna göre ölçülmüş yaklaşık değerlerdir. Kitapta verilen üç değerden hesaplanan farklar şunlardır:"], "maddeler": []}, {"h2": "2. Sanal Galvanik Seri", "h3": "Girdiler", "tablolar": [{"bas": ["Girdi", "Birim", "En küçük", "En büyük", "Adım ve seçenekler"], "satirlar": [["1. malzeme", "Seri sırası", "1", "16", "1 sıra. Seçenekler, yukarıdaki tablodaki 16 satırın adlarıdır."], ["2. malzeme", "Seri sırası", "1", "16", "1 sıra. Seçenekler 1. malzemeyle aynıdır."], ["1. malzemenin yüzey alanı, 2. malzemeye göre", "Seçim", "—", "—", "Üç seçenek: \"Daha küçük\", \"Yaklaşık eşit\", \"Daha büyük\". Varsayılan \"Yaklaşık eşit\"."]], "duz": [["1. malzeme", "Seri sırası", "1", "16", "1 sıra. Seçenekler, yukarıdaki tablodaki 16 satırın adlarıdır."], ["2. malzeme", "Seri sırası", "1", "16", "1 sıra. Seçenekler 1. malzemeyle aynıdır."], ["1. malzemenin yüzey alanı, 2. malzemeye göre", "Seçim", "—", "—", "Üç seçenek: \"Daha küçük\", \"Yaklaşık eşit\", \"Daha büyük\". Varsayılan \"Yaklaşık eşit\"."]]}], "paragraflar": ["Ortam girdi değildir. Simülatör, iki malzemenin deniz suyu içinde birbirine elektriksel olarak bağlandığını kabul eder ve bunu ekranda yazar."], "maddeler": []}, {"h2": "2. Sanal Galvanik Seri", "h3": "Hesaplama modeli", "tablolar": [], "paragraflar": ["Yapım ekibi için not: Satır sırası potansiyel farkıyla orantılı değildir. Kitaptaki değerlerde çinko ile çelik arasında 3 satır ve yaklaşık 0,4 V, çelik ile bakır arasında 4 satır ve yaklaşık 0,3 V vardır. Bu nedenle sıra farkı ekranda sayı olarak gösterilmemeli ve farklı çiftlerin karşılaştırılmasında kullanılmamalıdır."], "maddeler": ["Seçilen satırların sıra numaraları s1 ve s2 olsun.", "s1 = s2 ise anot belirlenmez; \"aynı satır\" mesajı verilir.", "s1 &lt; s2 ise 1. malzeme anot, 2. malzeme katottur. s1 &gt; s2 ise 2. malzeme anot, 1. malzeme katottur. Kural: İki metal bağlandığında listede üstte olan anot olur ve aşınır.", "Potansiyel farkı yalnızca iki satır da 2, 5 ve 9. satırlardan biriyse hesaplanır: ΔE = E(katot) – E(anot). Kullanılan değerler: 2. satır (çinko) –1,0 V, 5. satır (çelik) –0,6 V, 9. satır (bakır) –0,3 V. Sonuç bir ondalık basamakla ve \"yaklaşık\" sözcüğüyle yazılır. Bu satırlarda ekranda hangi metalin değerinin kullanıldığı belirtilir (\"çinko için\", \"çelik için\", \"bakır için\").", "Diğer bütün çiftlerde sayısal değer gösterilmez. Bunun yerine iki satır seri üzerinde vurgulanır ve aralarına bir köşeli ayraç çizilir; kitaptaki kural metin olarak yazılır: \"İki metal listede birbirinden uzaklaştıkça aralarındaki potansiyel farkı genellikle büyür.\" Bu gösterim <strong>basitleştirilmiş öğretim modeli<\/strong>dir: Satırlar arasındaki sıra farkı volta ya da bir risk sınıfına çevrilmez ve ekrana sayı olarak yazılmaz.", "Alan etkisi için anodun alanı katoda göre belirlenir. Anot 1. malzemeyse girdi olduğu gibi kullanılır. Anot 2. malzemeyse girdi ters çevrilir (\"Daha küçük\" ile \"Daha büyük\" yer değiştirir). Sonuç üç durumdan biridir: küçük anot–büyük katot, yaklaşık eşit alanlar, büyük anot–küçük katot. Kitap alan oranı için sayısal bir bağıntı vermediğinden alan etkisi yalnızca nitel bir uyarıdır."]}, {"h2": "2. Sanal Galvanik Seri", "h3": "Çıktılar", "tablolar": [], "paragraflar": [], "maddeler": ["Anot (aşınan malzeme) ve katot (korunan malzeme): seri üzerinde \"ANOT (aşınır)\" ve \"KATOT (korunur)\" etiketleriyle ve metin olarak.", "Seri üzerinde iki satırın vurgulanması ve aralarındaki köşeli ayraç.", "Potansiyel farkı: yalnızca kitapta değeri olan çiftlerde, örneğin \"Yaklaşık 0,7 V (deniz suyunda, gümüş/gümüş klorür referans elektroduna göre)\".", "Alan etkisi mesajı.", "\"Nasıl önlenir?\" düğmesi: Ders kitabındaki \"Galvanik Korozyonu Önleme\" maddeleri."]}, {"h2": "2. Sanal Galvanik Seri", "h3": "Uyarı ve geri bildirim mesajları", "tablolar": [{"bas": ["Durum", "Mesaj"], "satirlar": [["Her sonuç ekranı (sabit not)", "Bu seri deniz suyu ortamı içindir; sıra ortama göre değişebilir. Simülatör, iki malzemenin deniz suyunda birbirine elektriksel olarak bağlandığını kabul eder."], ["Aynı satır seçildi", "İki seçiminiz galvanik seride aynı satırdadır. Galvanik korozyon için elektrot potansiyelleri farklı iki metal gerekir. Ders kitabındaki seri, aynı satırdaki malzemelerden hangisinin anot olacağını göstermez. Farklı satırlardan iki malzeme seçiniz."], ["Anot belirlendi", "Galvanik seride üstte olan [anot] anot olur ve aşınır. Altta olan [katot] katot olur ve korunur."], ["Kitapta değeri olan çift", "Ders kitabındaki değerlere göre potansiyel farkı yaklaşık [ΔE] V'tur. Değerler deniz suyunda, gümüş/gümüş klorür referans elektroduna göre ölçülmüş yaklaşık değerlerdir."], ["Kitapta değeri olmayan çift", "Ders kitabında bu çift için sayısal potansiyel değeri verilmemiştir. İki malzemenin seride birbirinden ne kadar uzak olduğuna bakınız. İki metal listede birbirinden uzaklaştıkça aralarındaki potansiyel farkı genellikle büyür."], ["Küçük anot – büyük katot", "Dikkat: Küçük anot – büyük katot düzeni. Katodun alanı anoda göre ne kadar büyükse küçük anot o kadar hızlı aşınır. Bu düzenden kaçınılmalıdır. Bağlantı elemanları, birleştirilen parçalarla aynı ya da daha soy metalden seçilmelidir."], ["Alanlar yaklaşık eşit", "Galvanik korozyonun hızını yalnızca potansiyel farkı değil, metallerin yüzey alanları da belirler. Alanları değiştirerek sonucu karşılaştırınız."], ["Büyük anot – küçük katot", "Aşınma geniş bir alana yayılır ve hız düşük kalır. Yine de önlem alınmalıdır."], ["Paslanmaz çelik satırlarından biri seçildi", "Paslanmaz çelik seride iki satırda yer alır: aktif hâl ve pasif hâl. Pasif film konusu için 5.1.4 bölümündeki \"Paslanmaz Çelik Neden Paslanmaz?\" kutusunu okuyunuz."], ["Grafit (karbon lifli kompozit) ile alüminyum alaşımları seçildi", "Karbon elyaf, galvanik seride soy metallere yakın davrandığı için kendisine değen alüminyumu anot yapar. Bu yüzden kompozit parçalar titanyum bağlantı elemanlarıyla birleştirilir ve temas yüzeyleri yalıtılır."]], "duz": [["Her sonuç ekranı (sabit not)", "Bu seri deniz suyu ortamı içindir; sıra ortama göre değişebilir. Simülatör, iki malzemenin deniz suyunda birbirine elektriksel olarak bağlandığını kabul eder."], ["Aynı satır seçildi", "İki seçiminiz galvanik seride aynı satırdadır. Galvanik korozyon için elektrot potansiyelleri farklı iki metal gerekir. Ders kitabındaki seri, aynı satırdaki malzemelerden hangisinin anot olacağını göstermez. Farklı satırlardan iki malzeme seçiniz."], ["Anot belirlendi", "Galvanik seride üstte olan [anot] anot olur ve aşınır. Altta olan [katot] katot olur ve korunur."], ["Kitapta değeri olan çift", "Ders kitabındaki değerlere göre potansiyel farkı yaklaşık [ΔE] V'tur. Değerler deniz suyunda, gümüş/gümüş klorür referans elektroduna göre ölçülmüş yaklaşık değerlerdir."], ["Kitapta değeri olmayan çift", "Ders kitabında bu çift için sayısal potansiyel değeri verilmemiştir. İki malzemenin seride birbirinden ne kadar uzak olduğuna bakınız. İki metal listede birbirinden uzaklaştıkça aralarındaki potansiyel farkı genellikle büyür."], ["Küçük anot – büyük katot", "Dikkat: Küçük anot – büyük katot düzeni. Katodun alanı anoda göre ne kadar büyükse küçük anot o kadar hızlı aşınır. Bu düzenden kaçınılmalıdır. Bağlantı elemanları, birleştirilen parçalarla aynı ya da daha soy metalden seçilmelidir."], ["Alanlar yaklaşık eşit", "Galvanik korozyonun hızını yalnızca potansiyel farkı değil, metallerin yüzey alanları da belirler. Alanları değiştirerek sonucu karşılaştırınız."], ["Büyük anot – küçük katot", "Aşınma geniş bir alana yayılır ve hız düşük kalır. Yine de önlem alınmalıdır."], ["Paslanmaz çelik satırlarından biri seçildi", "Paslanmaz çelik seride iki satırda yer alır: aktif hâl ve pasif hâl. Pasif film konusu için 5.1.4 bölümündeki \"Paslanmaz Çelik Neden Paslanmaz?\" kutusunu okuyunuz."], ["Grafit (karbon lifli kompozit) ile alüminyum alaşımları seçildi", "Karbon elyaf, galvanik seride soy metallere yakın davrandığı için kendisine değen alüminyumu anot yapar. Bu yüzden kompozit parçalar titanyum bağlantı elemanlarıyla birleştirilir ve temas yüzeyleri yalıtılır."]]}], "paragraflar": [], "maddeler": []}, {"h2": "2. Sanal Galvanik Seri", "h3": "Örnek girdi ve çıktılar (elle doğrulanmıştır)", "tablolar": [{"bas": ["1. malzeme", "2. malzeme", "1. malzemenin alanı", "Anot ve katot", "Potansiyel farkı", "Alan mesajı"], "satirlar": [["Çinko, galvanizli çelik (2)", "Bakır, bronz (9)", "Yaklaşık eşit", "Anot: çinko, galvanizli çelik; katot: bakır, bronz (2 &lt; 9)", "Yaklaşık 0,7 V", "Alanlar yaklaşık eşit"], ["Karbon çeliği, dökme demir (5)", "Bakır, bronz (9)", "Daha küçük", "Anot: karbon çeliği, dökme demir; katot: bakır, bronz (5 &lt; 9)", "Yaklaşık 0,3 V: (–0,3) – (–0,6)", "Küçük anot – büyük katot uyarısı (kitaptaki büyük bakır levha ile çelik perçin örneği)"], ["Bakır, bronz (9)", "Karbon çeliği, dökme demir (5)", "Daha küçük", "Anot: karbon çeliği, dökme demir (2. malzeme); katot: bakır, bronz (5 &lt; 9)", "Yaklaşık 0,3 V", "Girdi ters çevrilir: anot büyük. Büyük anot – küçük katot mesajı (kitaptaki büyük çelik levha ile bakır perçin örneği)"], ["Alüminyum alaşımları (3)", "Bakır, bronz (9)", "Yaklaşık eşit", "Anot: alüminyum alaşımları; katot: bakır, bronz (3 &lt; 9)", "Gösterilmez; \"Kitapta değeri olmayan çift\" mesajı", "Alanlar yaklaşık eşit"]], "duz": [["Çinko, galvanizli çelik (2)", "Bakır, bronz (9)", "Yaklaşık eşit", "Anot: çinko, galvanizli çelik; katot: bakır, bronz (2 < 9)", "Yaklaşık 0,7 V", "Alanlar yaklaşık eşit"], ["Karbon çeliği, dökme demir (5)", "Bakır, bronz (9)", "Daha küçük", "Anot: karbon çeliği, dökme demir; katot: bakır, bronz (5 < 9)", "Yaklaşık 0,3 V: (–0,3) – (–0,6)", "Küçük anot – büyük katot uyarısı (kitaptaki büyük bakır levha ile çelik perçin örneği)"], ["Bakır, bronz (9)", "Karbon çeliği, dökme demir (5)", "Daha küçük", "Anot: karbon çeliği, dökme demir (2. malzeme); katot: bakır, bronz (5 < 9)", "Yaklaşık 0,3 V", "Girdi ters çevrilir: anot büyük. Büyük anot – küçük katot mesajı (kitaptaki büyük çelik levha ile bakır perçin örneği)"], ["Alüminyum alaşımları (3)", "Bakır, bronz (9)", "Yaklaşık eşit", "Anot: alüminyum alaşımları; katot: bakır, bronz (3 < 9)", "Gösterilmez; \"Kitapta değeri olmayan çift\" mesajı", "Alanlar yaklaşık eşit"]]}], "paragraflar": [], "maddeler": []}, {"h2": "2. Sanal Galvanik Seri", "h3": "Erişilebilirlik", "tablolar": [], "paragraflar": [], "maddeler": ["Seçim listeleri klavyeyle ve ekran okuyucuyla kullanılabilir. Her seçenek sıra numarası ve adıyla okunur (örneğin \"2. sıra: Çinko, galvanizli çelik\").", "Galvanik seri görselinin metin karşılığı, aktif uçtan soy uca doğru 16 satırlık bir liste olarak sunulur.", "Anot ve katot yalnızca renkle değil, \"ANOT (aşınır)\" ve \"KATOT (korunur)\" yazıları ve simgelerle gösterilir.", "Sonuç ve uyarı mesajları ekran okuyucuya otomatik olarak okutulur.", "Simülatörde ses ya da video yoktur. Bütün bilgiler metin olarak verilir."]}, {"h2": "2. Sanal Galvanik Seri", "h3": "İş sağlığı ve güvenliği", "tablolar": [], "paragraflar": ["Simülatörde uygulamadaki ölçüm düzeneğinin fotoğrafı ya da çizimi kullanılırsa, ölçüm yapan kişi koruyucu gözlük ve nitril eldivenle gösterilir."], "maddeler": []}, {"h2": "3. Öz Değerlendirme Testi", "h3": "Amaç ve kitaptaki ilgili bölüm", "tablolar": [], "paragraflar": ["Öğrencinin bütün öğrenme birimini (5.1 ve 5.2 bölümleri) kendi kendine yoklamasını ve her cevaptan hemen sonra geri bildirim almasını sağlamak. Soruların, seçeneklerin, geri bildirimlerin ve sonuç ekranının tam metni K5-07a belgesindedir."], "maddeler": []}, {"h2": "3. Öz Değerlendirme Testi", "h3": "Hedef süre", "tablolar": [], "paragraflar": ["15–20 dakika (12 soru)."], "maddeler": []}, {"h2": "3. Öz Değerlendirme Testi", "h3": "Etkileşim akışı", "tablolar": [], "paragraflar": [], "maddeler": ["Giriş ekranı: Testin 12 sorudan oluştuğu ve her seçimden sonra geri bildirim verileceği yazılır.", "Soru ekranı: Soru kökü ve dört seçenek. 3. soruda kitaptaki korozyon hızı değerlendirme tablosu, 5. soruda üç potansiyel değeri soru ekranında gösterilir.", "Öğrenci seçim yapar; seçim kilitlenir ve seçilen seçeneğin geri bildirimi hemen görünür. Yanlış seçimde doğru seçenek ve geri bildirimi de gösterilir.", "\"Sonraki soru\" düğmesiyle devam edilir.", "Sonuç ekranı: Doğru cevap sayısı, puan aralığına uygun mesaj ve tekrar edilecek konular (K5-07a). Test istenildiği kadar yeniden çözülebilir."]}, {"h2": "3. Öz Değerlendirme Testi", "h3": "Erişilebilirlik", "tablolar": [], "paragraflar": [], "maddeler": ["Soru, seçenek, geri bildirim ve sonuç metinleri ekran okuyucuyla okunur. Tablolar görüntü olarak değil, metin tablosu olarak verilir.", "Geri bildirimler \"Doğru.\" ya da \"Yanlış.\" sözcüğüyle başlar ve ayrıca bir simgeyle gösterilir; yalnızca renge dayanmaz.", "Bütün işlemler klavyeyle yapılabilir. Süre sınırı yoktur."]}, {"h2": "4. Ortak Erişilebilirlik Kuralları", "h3": "", "tablolar": [], "paragraflar": ["Ders kitabı, dijital içeriklerdeki videoların altyazılı, metinlerin ise ekran okuyucu ile okunabilecek biçimde hazırlandığını belirtir. Bu söz için üç öğede de şu kurallar uygulanır:"], "maddeler": ["<strong>Altyazı:<\/strong> Animasyondaki bütün anlatım Türkçe altyazıyla verilir. Altyazı metni, bu belgedeki \"Anlatım ve altyazı metni\" sütunuyla aynıdır.", "<strong>Ekran okuyucu:<\/strong> Bütün görsellerin metin açıklaması bulunur. Başlıklar, düğmeler ve listeler ekran okuyucunun tanıyacağı biçimde etiketlenir. Okuma sırası ekrandaki görsel sırayla aynıdır.", "<strong>Renk:<\/strong> Hiçbir bilgi yalnızca renkle verilmez. Renklerin yanında yazı, simge, numara ya da desen kullanılır.", "<strong>Formüller:<\/strong> Kimyasal tepkimelerde üst ve alt simgeler gerçek üst ve alt simge olarak yazılır. Ekran okuyucu için okunuşları da verilir.", "<strong>Denetim:<\/strong> Animasyon duraklatılabilir ve adım adım ilerletilebilir. Etkileşimli öğelerin tamamı klavyeyle kullanılabilir.", "<strong>İş sağlığı ve güvenliği:<\/strong> Görüntülerde deney yapan kişiler, kitaptaki kurallara uygun kişisel koruyucu donanımla (koruyucu gözlük, nitril eldiven) gösterilir."]}], "kitap": {"galvanik_onleme": ["Galvanik seride birbirine <strong>yakın<\/strong> metaller seçilmelidir.", "Farklı metaller arasına plastik pul, burç ve conta gibi <strong>yalıtım elemanları<\/strong> konarak metalik yol kesilmelidir.", "<strong>Küçük anot – büyük katot<\/strong> düzeninden kaçınılmalıdır.", "Yalnızca bir metal boyanacaksa <strong>katot olan soy metal<\/strong> boyanmalıdır. Yalnızca anot boyanırsa boyadaki küçük bir çizik çok küçük bir anot alanı oluşturur ve orası hızla delinir.", "Bağlantı bölgeleri sızdırmazlık macunuyla kapatılarak elektrolitin girmesi önlenmelidir."]}, "kitap_adi": "Savunma Sistemleri Malzemeleri ve Yüzey İşlemleri"};</script>
+<script>
+/* Ortak motor: sayfa iskeleti, adım adım oynatıcı, öz değerlendirme testi, kart sıralama.
+   Birim dosyaları (k5.js, k7.js, k8.js) yalnız DJ.sayfa({...}) çağırır. Sözleşme: SOZLESME.md */
+(function () {
+  'use strict';
+  var DJ = window.DJ = {};
+  var V = window.DJ_VERI;
+
+  /* ---------- yardımcılar ---------- */
+  DJ.el = function (etiket, nit) {
+    var e = document.createElement(etiket);
+    if (nit) Object.keys(nit).forEach(function (k) {
+      var v = nit[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === 'html') e.innerHTML = v;
+      else if (k === 'text') e.textContent = v;
+      else if (k === 'class') e.className = v;
+      else if (k.slice(0, 2) === 'on' && typeof v === 'function') e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : v);
+    });
+    for (var i = 2; i < arguments.length; i++) ekle(e, arguments[i]);
+    return e;
+  };
+  function ekle(e, c) {
+    if (c === null || c === undefined || c === false) return;
+    if (Array.isArray(c)) { c.forEach(function (x) { ekle(e, x); }); return; }
+    e.appendChild(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  /* Türkçe sayı biçimi: ondalık virgül; kitaptaki gibi dört basamaklı sayılar bölünmez (3600), beş ve daha çok basamakta binlik boşluk (96 485). */
+  DJ.sayi = function (x, basamak) {
+    if (basamak === undefined) basamak = 1;
+    var s = Math.abs(x).toFixed(basamak).split('.');
+    if (s[0].length > 4) s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return (x < 0 ? '–' : '') + s.join(',');
+  };
+  DJ.duyur = function (metin) {
+    var d = document.getElementById('dj-duyuru');
+    d.textContent = '';
+    setTimeout(function () { d.textContent = metin; }, 60);
+  };
+  DJ.duz = function (html) { var t = document.createElement('div'); t.innerHTML = html; return t.textContent.replace(/\s+/g, ' ').trim(); };
+  DJ.veri = V;
+
+  /* Yapım senaryosu belgesinden tablo bulma: h2 ve h3 başlangıçları, ilk sütun başlığı. */
+  DJ.tablo = function (h2, h3, ilkBaslik) {
+    var bulunan = null;
+    V.senaryo.forEach(function (b) {
+      if (bulunan) return;
+      if (h2 && b.h2.indexOf(h2) !== 0) return;
+      if (h3 && b.h3.indexOf(h3) !== 0) return;
+      b.tablolar.forEach(function (t) {
+        if (!bulunan && (!ilkBaslik || (t.bas[0] || '').indexOf(ilkBaslik) === 0)) bulunan = t;
+      });
+    });
+    if (!bulunan) throw new Error('Tablo bulunamadı: ' + h2 + ' / ' + h3 + ' / ' + ilkBaslik);
+    return bulunan;
+  };
+  /* Tablodan ilk sütunu verilen satırın istenen sütununu (HTML) döndürür. */
+  DJ.hucre = function (tablo, ilkHucre, sutun) {
+    for (var i = 0; i < tablo.duz.length; i++) if (tablo.duz[i][0] === ilkHucre) return tablo.satirlar[i][sutun === undefined ? 1 : sutun];
+    throw new Error('Satır bulunamadı: ' + ilkHucre);
+  };
+  /* Sahne tablosu (h2 başlığı verilen bölümde ilk sütunu "Sahne" olan ilk tablo): [{ad, gorsel, anlatim(HTML), anlatimDuz, sure(sn)}] */
+  DJ.sahneler = function (h2) {
+    var t = DJ.tablo(h2, null, 'Sahne');
+    var iG = t.bas.indexOf('Görüntü'), iA = -1;
+    t.bas.forEach(function (b, i) { if (b.indexOf('Anlatım') === 0) iA = i; });
+    if (!t.sure || t.sure.length !== t.duz.length) throw new Error('Sahne süreleri derleyicide okunmamış: ' + h2);
+    return t.duz.map(function (r, k) {
+      return { ad: r[0], gorsel: r[iG], anlatim: t.satirlar[k][iA], anlatimDuz: r[iA], sure: t.sure[k] };
+    });
+  };
+
+  /* ---------- sayfa iskeleti ve yönlendirme ---------- */
+  DJ.sayfa = function (cfg) {
+    var kok = document.getElementById('dj-uygulama');
+    var ust = DJ.el('header', { class: 'dj-ust' },
+      DJ.el('p', { class: 'dj-kitap', text: V.kitap_adi + ' · 10. Sınıf' }),
+      DJ.el('h1', { text: 'Öğrendiklerinizi Dijital Ortamda Pekiştiriniz' }),
+      DJ.el('p', { class: 'dj-birim', text: V.birim + '. Öğrenme Birimi: ' + V.birim_adi }));
+    var ana = DJ.el('main', { id: 'dj-ana', tabindex: '-1' });
+    kok.appendChild(ust); kok.appendChild(ana);
+    var kurulmus = {};
+    var bolumler = {};
+
+    var giris = DJ.el('section', { 'aria-labelledby': 'dj-giris-b' },
+      DJ.el('h2', { id: 'dj-giris-b', text: 'Bu öğrenme biriminin dijital içerikleri' }),
+      DJ.el('p', { text: cfg.giris || 'Aşağıdaki içeriklerden birini seçiniz.' }),
+      DJ.el('ul', { class: 'dj-kartlar' }, cfg.ogeler.map(function (o) {
+        return DJ.el('li', { class: 'dj-kart' },
+          DJ.el('span', { class: 'dj-tur', text: o.tur }),
+          DJ.el('h2', { text: o.baslik }),
+          DJ.el('p', { text: o.ozet }),
+          DJ.el('a', { class: 'dj-dugme', href: '#' + o.id, text: 'Aç', 'aria-label': o.baslik + ': aç' }));
+      })),
+      DJ.el('p', { class: 'dj-not', html: cfg.not || 'Animasyonlar sessizdir; anlatımın tamamı altyazı olarak verilir ve altyazı açılıp kapatılabilir. Her animasyon adım adım ilerletilebilir ve tam metin dökümüyle birlikte sunulur. Bütün metinler ekran okuyucuyla okunabilir; bütün işlemler klavyeyle yapılabilir.' }));
+    ana.appendChild(giris);
+
+    cfg.ogeler.forEach(function (o) {
+      var s = DJ.el('section', { class: 'dj-oge', id: 'oge-' + o.id, 'aria-labelledby': 'b-' + o.id, hidden: true },
+        DJ.el('a', { class: 'dj-dugme ikincil kucuk dj-geri', href: '#', text: '← İçeriklere dön' }),
+        DJ.el('h2', { id: 'b-' + o.id, tabindex: '-1', text: o.baslik }),
+        o.aciklama ? DJ.el('p', { class: 'dj-aciklama', html: o.aciklama }) : null);
+      var govde = DJ.el('div');
+      s.appendChild(govde);
+      ana.appendChild(s);
+      bolumler[o.id] = { kap: s, govde: govde, oge: o };
+    });
+
+    function goster() {
+      var id = decodeURIComponent(location.hash.replace(/^#/, ''));
+      var hedef = bolumler[id];
+      giris.hidden = !!hedef;
+      Object.keys(bolumler).forEach(function (k) {
+        var b = bolumler[k];
+        var acik = b === hedef;
+        b.kap.hidden = !acik;
+        if (!acik && b.durdur) b.durdur();
+      });
+      if (hedef) {
+        if (!kurulmus[id]) { kurulmus[id] = true; var r = hedef.oge.kur(hedef.govde); if (r && r.durdur) hedef.durdur = r.durdur; }
+        document.title = hedef.oge.baslik + ' · ' + V.birim + '. Öğrenme Birimi';
+        hedef.kap.querySelector('h2').focus();
+      } else {
+        document.title = V.birim + '. Öğrenme Birimi: ' + V.birim_adi + ' · Dijital İçerikler';
+        // içerikten dönülünce odak, o içeriğin "Aç" bağlantısına gelir
+        var bag = sonAcik && giris.querySelector('a[href="#' + sonAcik + '"]');
+        if (bag) bag.focus();
+      }
+      sonAcik = hedef ? id : sonAcik;
+      window.scrollTo(0, 0);
+      if (!hedef && sonAcik) { var b2 = giris.querySelector('a[href="#' + sonAcik + '"]'); if (b2) b2.scrollIntoView({ block: 'center' }); }
+    }
+    var sonAcik = null;
+    window.addEventListener('hashchange', goster);
+    /* Sayfa içi bağlantılar betikle yönlendirilir: bazı uygulama içi tarayıcılar ve anlık görüntüler
+       "#…" bağlantısıyla gezinmeyi engeller. */
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+      if (!a || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      var hedef = a.getAttribute('href').slice(1);
+      e.preventDefault();
+      if (hedef === 'dj-ana') { ana.focus(); return; }
+      if (hedef === '' && history.replaceState) {
+        try { history.pushState(null, '', location.pathname + location.search); goster(); return; } catch (x) { /* yok */ }
+      }
+      location.hash = hedef;
+    });
+    goster();
+  };
+
+  /* ---------- adım adım oynatıcı ---------- */
+  /* cfg: { sahneler:[{gorsel, anlatim, anlatimDuz, sure}], ciz:function(i){return '<svg ...>'}, yazi:function(i){return html}, baslik } */
+  DJ.oynatici = function (kap, cfg) {
+    var S = cfg.sahneler, N = S.length;
+    var i = 0, oynuyor = false, t = 0, onceki = 0, istek = 0;
+    var sahne = DJ.el('div', { class: 'dj-sahne durgun', role: 'img' });
+    var yazi = DJ.el('div', { class: 'dj-yazi', 'aria-label': 'Ekrandaki yazı' });
+    var altyazi = DJ.el('div', { class: 'dj-altyazi', 'aria-hidden': 'true' });
+    var ilerleme = DJ.el('div', { class: 'dj-ilerleme', 'aria-hidden': 'true' }, DJ.el('span'));
+    var adim = DJ.el('span', { class: 'dj-adim' });
+    var bOnceki = DJ.el('button', { class: 'dj-dugme ikincil kucuk', type: 'button', text: '◀ Önceki adım' });
+    var bOynat = DJ.el('button', { class: 'dj-dugme kucuk', type: 'button' });
+    var bYeniden = DJ.el('button', { class: 'dj-dugme ikincil kucuk', type: 'button', text: '↻ Adımı yeniden oynat' });
+    var bSonraki = DJ.el('button', { class: 'dj-dugme ikincil kucuk', type: 'button', text: 'Sonraki adım ▶' });
+    var cKesintisiz = DJ.el('input', { type: 'checkbox', id: 'kes-' + cfg.id });
+    var cAltyazi = DJ.el('input', { type: 'checkbox', id: 'alt-' + cfg.id, checked: true });
+    var aciklamaGizli = DJ.el('p', { class: 'dj-gizli' });
+    /* Yavaşlatma: tarayıcı canlandırmaların hızını değiştirebiliyorsa gösterilir (Web Animations). */
+    var hizVar = typeof sahne.getAnimations === 'function';
+    var sHiz = DJ.el('select', { id: 'hiz-' + cfg.id },
+      DJ.el('option', { value: '1', text: 'Normal' }),
+      DJ.el('option', { value: '0.75', text: 'Yavaş (0,75 kat)' }),
+      DJ.el('option', { value: '0.5', text: 'Çok yavaş (0,5 kat)' }));
+    function hiz() { return hizVar ? (parseFloat(sHiz.value) || 1) : 1; }
+    function hizUygula() {
+      if (!hizVar) return;
+      var h = hiz();
+      sahne.getAnimations({ subtree: true }).forEach(function (a) { a.playbackRate = h; });
+    }
+    kap.appendChild(DJ.el('div', null,
+      sahne, yazi, altyazi, ilerleme,
+      DJ.el('div', { class: 'dj-denetim' }, adim, bOnceki, bOynat, bYeniden, bSonraki),
+      DJ.el('div', { class: 'dj-secenekler' },
+        DJ.el('label', { for: 'kes-' + cfg.id }, cKesintisiz, 'Kesintisiz oynat (adım sonunda durma)'),
+        DJ.el('label', { for: 'alt-' + cfg.id }, cAltyazi, 'Altyazıyı göster'),
+        hizVar ? DJ.el('label', { for: 'hiz-' + cfg.id, class: 'dj-hiz' }, 'Oynatma hızı', sHiz) : null),
+      aciklamaGizli));
+    // tam metin dökümü
+    var dl = DJ.el('dl', { class: 'dj-dokum' });
+    S.forEach(function (s, k) {
+      dl.appendChild(DJ.el('dt', { text: 'Adım ' + (k + 1) + ' / ' + N }));
+      dl.appendChild(DJ.el('dd', { class: 'dj-gor', text: 'Görüntü: ' + s.gorsel }));
+      var y = cfg.yazi ? cfg.yazi(k) : '';
+      if (y) dl.appendChild(DJ.el('dd', { html: 'Ekrandaki yazı: ' + y }));
+      dl.appendChild(DJ.el('dd', { html: 'Anlatım: ' + s.anlatim }));
+    });
+    kap.appendChild(DJ.el('details', { class: 'dj-ayrinti' }, DJ.el('summary', { text: 'Tam metin dökümü' }), DJ.el('div', null, dl)));
+
+    function cumleler(metin) {
+      var c = metin.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g) || [metin];
+      return c.map(function (x) { return x.trim(); }).filter(Boolean);
+    }
+    var parca = S.map(function (s) {
+      var c = cumleler(s.anlatimDuz), top = c.reduce(function (a, x) { return a + x.length + 12; }, 0), birikim = 0;
+      return c.map(function (x) { var bas = birikim / top; birikim += x.length + 12; return { metin: x, bas: bas }; });
+    });
+
+    function cizSahne() {
+      sahne.innerHTML = cfg.ciz(i);
+      var svg = sahne.querySelector('svg');
+      if (svg) { svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false'); }
+      sahne.setAttribute('aria-label', 'Adım ' + (i + 1) + ': ' + S[i].gorsel);
+      yazi.innerHTML = cfg.yazi ? cfg.yazi(i) : '';
+    }
+    function durumYaz() {
+      adim.textContent = 'Adım ' + (i + 1) + ' / ' + N;
+      bOnceki.disabled = i === 0;
+      bSonraki.disabled = i === N - 1;
+      var bitti = t >= S[i].sure * 1000;
+      bOynat.textContent = oynuyor ? '❚❚ Duraklat' : (bitti ? (i === N - 1 ? '▶ Baştan oynat' : '▶ Sonraki adımı oynat') : '▶ Oynat');
+      var oran = Math.min(1, t / (S[i].sure * 1000));
+      ilerleme.firstChild.style.width = (oran * 100) + '%';
+      altyazi.hidden = !cAltyazi.checked;
+      if (oynuyor) {
+        var p = parca[i], k = 0;
+        for (var j = 0; j < p.length; j++) if (oran >= p[j].bas) k = j;
+        altyazi.textContent = p[k].metin;
+      } else {
+        altyazi.textContent = S[i].anlatimDuz;
+      }
+      aciklamaGizli.textContent = 'Anlatım: ' + S[i].anlatimDuz;
+    }
+    function git(yeni, oynat) {
+      i = Math.max(0, Math.min(N - 1, yeni)); t = 0;
+      cizSahne();
+      if (oynat) baslat(); else { durdur(); sahne.className = 'dj-sahne durgun'; }
+      durumYaz();
+      DJ.duyur('Adım ' + (i + 1) + ' / ' + N + '. ' + S[i].gorsel);
+    }
+    function baslat() {
+      if (t >= S[i].sure * 1000) {               // adım bitmişse sonrakine geç
+        if (i === N - 1) { git(0, true); return; }
+        git(i + 1, true); return;
+      }
+      if (sahne.classList.contains('durgun')) { cizSahne(); }  // canlandırmayı baştan başlatmak için yeniden çiz
+      sahne.className = 'dj-sahne';
+      hizUygula();
+      oynuyor = true; onceki = performance.now();
+      cancelAnimationFrame(istek); istek = requestAnimationFrame(kare);
+      durumYaz();
+    }
+    function durdur() {
+      oynuyor = false; cancelAnimationFrame(istek);
+      if (!sahne.classList.contains('durgun')) sahne.className = 'dj-sahne durdu';
+      durumYaz();
+    }
+    function kare(simdi) {
+      if (!oynuyor) return;
+      t += Math.min(250, simdi - onceki) * hiz(); onceki = simdi;
+      if (t >= S[i].sure * 1000) {
+        t = S[i].sure * 1000;
+        if (cKesintisiz.checked && i < N - 1) { git(i + 1, true); return; }
+        oynuyor = false; sahne.className = 'dj-sahne durgun';
+        durumYaz(); return;
+      }
+      durumYaz();
+      istek = requestAnimationFrame(kare);
+    }
+    bOynat.addEventListener('click', function () { if (oynuyor) durdur(); else baslat(); });
+    bOnceki.addEventListener('click', function () { git(i - 1, false); });
+    bSonraki.addEventListener('click', function () { git(i + 1, false); });
+    bYeniden.addEventListener('click', function () { git(i, true); });
+    cAltyazi.addEventListener('change', durumYaz);
+    sHiz.addEventListener('change', function () { hizUygula(); DJ.duyur('Oynatma hızı: ' + sHiz.options[sHiz.selectedIndex].text + '.'); });
+    git(0, false);
+    return { durdur: function () { if (oynuyor) durdur(); } };
+  };
+
+  /* ---------- öz değerlendirme testi ---------- */
+  DJ.test = function (kap) {
+    var T = V.test, Q = T.sorular, n = 0, ilk = [];
+    var alan = DJ.el('div');
+    kap.appendChild(alan);
+    function giris() {
+      alan.innerHTML = '';
+      alan.appendChild(DJ.el('p', { text: 'Test ' + Q.length + ' çoktan seçmeli sorudan oluşur. Her soruda bir seçeneği seçtiğinizde geri bildirim ve doğru cevap hemen gösterilir. Süre sınırı yoktur; testi istediğiniz kadar tekrar çözebilirsiniz.' }));
+      alan.appendChild(DJ.el('button', { class: 'dj-dugme', type: 'button', text: 'Teste başla', onclick: function () { ilk = []; n = 0; soru(); } }));
+    }
+    function soru() {
+      var q = Q[n];
+      alan.innerHTML = '';
+      var bas = DJ.el('h3', { tabindex: '-1', class: 'dj-soru-no', text: 'Soru ' + (n + 1) + ' / ' + Q.length });
+      alan.appendChild(DJ.el('div', { class: 'dj-soru-ust' }, bas, DJ.el('span', { class: 'dj-aciklama', text: 'Doğru: ' + ilk.filter(Boolean).length })));
+      var kok = DJ.el('div', { class: 'dj-soru-kok dj-kaydir', id: 'kok-' + n, html: q.kok });
+      alan.appendChild(kok);
+      var liste = DJ.el('ul', { class: 'dj-sec-liste', 'aria-labelledby': 'kok-' + n });
+      var gbAlan = DJ.el('div');
+      var dugmeler = q.secenekler.map(function (s) {
+        var b = DJ.el('button', { type: 'button', class: 'dj-sec' },
+          DJ.el('span', { class: 'dj-harf', 'aria-hidden': 'true', text: s.harf }),
+          DJ.el('span', { class: 'dj-gizli', text: s.harf + ' seçeneği: ' }),
+          DJ.el('span', { html: s.metin }),
+          DJ.el('span', { class: 'dj-isaret' }));
+        b.addEventListener('click', function () { sec(s, dugmeler, gbAlan); });
+        liste.appendChild(DJ.el('li', null, b));
+        return b;
+      });
+      alan.appendChild(liste);
+      alan.appendChild(gbAlan);
+      bas.focus();
+    }
+    function sec(s, dugmeler, gbAlan) {
+      var q = Q[n], dogruMu = s.harf === q.dogru;
+      ilk[n] = dogruMu;
+      dugmeler.forEach(function (b, k) {
+        var h = q.secenekler[k];
+        b.disabled = true;
+        if (h.harf === q.dogru) { b.classList.add('dogru'); b.querySelector('.dj-isaret').textContent = '✓ Doğru cevap'; }
+        else if (h === s) { b.classList.add('yanlis'); b.querySelector('.dj-isaret').textContent = '✗ Seçiminiz'; }
+        if (h === s) b.classList.add('secildi');
+      });
+      gbAlan.innerHTML = '';
+      var dogruSec = q.secenekler.filter(function (x) { return x.harf === q.dogru; })[0];
+      var kutu = DJ.el('div', { class: 'dj-gb ' + (dogruMu ? 'dogru' : 'yanlis'), tabindex: '-1' },
+        DJ.el('h3', { text: dogruMu ? '✓ Doğru.' : '✗ Yanlış.' }),
+        DJ.el('p', { html: s.gb }));
+      if (!dogruMu) {
+        kutu.appendChild(DJ.el('p', null, DJ.el('strong', { text: 'Doğru cevap ' + q.dogru + ': ' }), DJ.el('span', { html: dogruSec.metin })));
+        kutu.appendChild(DJ.el('p', { html: dogruSec.gb }));
+      }
+      gbAlan.appendChild(kutu);
+      var son = n === Q.length - 1;
+      gbAlan.appendChild(DJ.el('button', { class: 'dj-dugme', type: 'button', text: son ? 'Sonucu gör' : 'Sonraki soru →',
+        onclick: function () { if (son) sonuc(); else { n++; soru(); } } }));
+      kutu.focus();
+    }
+    function sonuc() {
+      var d = ilk.filter(Boolean).length;
+      alan.innerHTML = '';
+      var bas = DJ.el('h3', { tabindex: '-1', text: 'Sonuç' });
+      alan.appendChild(bas);
+      alan.appendChild(DJ.el('p', { class: 'dj-sonuc-puan', text: d + ' / ' + Q.length }));
+      alan.appendChild(DJ.el('p', { class: 'dj-aciklama', text: Q.length + ' sorudan ' + d + ' tanesini doğru cevapladınız.' }));
+      var bant = T.bantlar.filter(function (b) { return d >= b.en_az && d <= b.en_cok; })[0];
+      if (bant) alan.appendChild(DJ.el('p', { html: bant.mesaj }));
+      var yanlislar = Q.filter(function (q, k) { return !ilk[k]; });
+      if (yanlislar.length) {
+        alan.appendChild(DJ.el('h3', { text: 'Tekrar edilecek konular' }));
+        alan.appendChild(DJ.el('ul', null, yanlislar.map(function (q) {
+          return DJ.el('li', { html: 'Soru ' + q.no + ': ' + T.konular[q.no] });
+        })));
+      }
+      alan.appendChild(DJ.el('button', { class: 'dj-dugme', type: 'button', text: 'Testi yeniden çöz', onclick: function () { ilk = []; n = 0; soru(); } }));
+      bas.focus();
+    }
+    giris();
+  };
+
+  /* ---------- kart sıralama ---------- */
+  /* cfg: { id, yonerge, kartlar:[{id, ad, metin?, aciklama?, esdeger?, gorsel?}], dogru:[id...],
+            baslangic:[id...] | 'karistir', kurallar:[{kosul:function(sira){}, mesaj}], genel, basari,
+            enFazla: 2, aciklamaDogrudaAcilir: bool, ipucuDeneme: sayı|0, kutu: 'kutu'|'sıra', bitis: metin } */
+  DJ.siralama = function (kap, cfg) {
+    var K = {}; cfg.kartlar.forEach(function (k) { K[k.id] = k; });
+    var N = cfg.dogru.length, sira, denetlendi = false, yanlisDeneme = 0, secili = null, acik = {};
+    var kutuAdi = cfg.kutu || 'kutu';
+    /* Taşıma düğmelerinin adı: tek sütunda yukarı/aşağı; ızgarada "önceki/sonraki kutuya" gibi yönsüz adlar verilebilir. */
+    var geriAd = cfg.geriEtiket || ['↑ Yukarı taşı', 'yukarı taşı'], ileriAd = cfg.ileriEtiket || ['↓ Aşağı taşı', 'aşağı taşı'];
+    function esit(a, b) { return a === b || (K[a].esdeger && K[a].esdeger === K[b].esdeger); }
+    function dogruYerde(sr, k) { return esit(sr[k], cfg.dogru[k]); }
+    function hepsiDogru(sr) { for (var k = 0; k < N; k++) if (!dogruYerde(sr, k)) return false; return true; }
+    function karistir() {
+      var s;
+      do {
+        s = cfg.dogru.slice();
+        for (var k = s.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)); var x = s[k]; s[k] = s[j]; s[j] = x; }
+      } while (hepsiDogru(s) || s.some(function (_, k) { return dogruYerde(s, k); }) && cfg.hicbiriYerinde);
+      return s;
+    }
+    function baslangic() { return cfg.baslangic === 'karistir' ? karistir() : cfg.baslangic.slice(); }
+    sira = baslangic();
+    kap.appendChild(DJ.el('p', { html: cfg.yonerge }));
+    var liste = DJ.el('ol', { class: 'dj-sira', 'aria-label': 'Sıralama alanı' });
+    var bitis = cfg.bitis ? DJ.el('div', { class: 'dj-bitis', text: cfg.bitis }) : null;
+    var bKontrol = DJ.el('button', { class: 'dj-dugme', type: 'button', text: 'Kontrol et' });
+    var bIpucu = cfg.ipucuDeneme ? DJ.el('button', { class: 'dj-dugme ikincil', type: 'button', text: 'İpucu', disabled: true }) : null;
+    var bBastan = DJ.el('button', { class: 'dj-dugme ikincil', type: 'button', text: 'Yeniden başlat' });
+    var mesaj = DJ.el('div', { 'aria-live': 'polite' });
+    kap.appendChild(liste);
+    if (bitis) kap.appendChild(bitis);
+    kap.appendChild(DJ.el('div', { class: 'dj-satir' }, bKontrol, bIpucu, bBastan));
+    kap.appendChild(mesaj);
+
+    function tasi(id, hedef) {
+      var k = sira.indexOf(id);
+      hedef = Math.max(0, Math.min(N - 1, hedef));
+      if (k === hedef) return;
+      sira.splice(k, 1); sira.splice(hedef, 0, id);
+      denetlendi = false; secili = id;
+      ciz();
+      DJ.duyur(K[id].ad + ' kartı ' + (hedef + 1) + '. ' + (kutuAdi === 'sıra' ? 'sıraya' : 'kutuya') + ' yerleştirildi.');
+      var d = liste.querySelector('[data-id="' + id + '"] .dj-tutamak');
+      if (d) d.focus();
+    }
+    function ciz() {
+      liste.innerHTML = '';
+      sira.forEach(function (id, k) {
+        var kart = K[id], dogru = denetlendi && dogruYerde(sira, k);
+        var durum = denetlendi ? (dogru ? '✓ Doğru yerde' : (cfg.yanlisEtiket || '✗ Yeri değişmeli')) : '';
+        var sec = DJ.el('select', { 'aria-label': kart.ad + ': ' + kutuAdi + ' seç' },
+          cfg.dogru.map(function (_, j) { return DJ.el('option', { value: j, selected: j === k, text: (j + 1) + '. ' + kutuAdi }); }));
+        sec.addEventListener('change', function () { tasi(id, +sec.value); });
+        var tutamak = DJ.el('span', { class: 'dj-tutamak', tabindex: '0', role: 'button',
+          'aria-label': kart.ad + ', ' + (k + 1) + '. ' + kutuAdi + '. Seçmek için Enter; taşımak için yukarı ve aşağı ok tuşları.', text: '⠿' });
+        var metin = '';
+        if (kart.metin) metin = kart.metin;
+        var acilacak = kart.aciklama && (acik[id] || (denetlendi && dogru && cfg.aciklamaDogrudaAcilir));
+        if (acilacak) acik[id] = true;
+        var li = DJ.el('li', null,
+          DJ.el('div', { class: 'dj-kartsira' + (secili === id ? ' secili' : '') + (denetlendi ? (dogru ? ' dogru' : ' yanlis') : ''), 'data-id': id },
+            DJ.el('span', { class: 'dj-kutuno', 'aria-hidden': 'true', text: k + 1 }),
+            DJ.el('div', { class: 'dj-kartad' }, tutamak, DJ.el('span', { text: kart.ad })),
+            metin ? DJ.el('div', { class: 'dj-kartmetin', html: metin }) : null,
+            acilacak ? DJ.el('div', { class: 'dj-kartmetin', html: kart.aciklama }) : null,
+            durum ? DJ.el('div', { class: 'dj-kartdurum', text: durum }) : null,
+            DJ.el('div', { class: 'dj-kartdenetim' },
+              DJ.el('button', { class: 'dj-dugme ikincil kucuk', type: 'button', text: geriAd[0], disabled: k === 0, 'aria-label': kart.ad + ': ' + geriAd[1], onclick: function () { tasi(id, k - 1); } }),
+              DJ.el('button', { class: 'dj-dugme ikincil kucuk', type: 'button', text: ileriAd[0], disabled: k === N - 1, 'aria-label': kart.ad + ': ' + ileriAd[1], onclick: function () { tasi(id, k + 1); } }),
+              sec)));
+        tutamak.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); tasi(id, k - 1); }
+          else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); tasi(id, k + 1); }
+          else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); secili = secili === id ? null : id; ciz(); var t = liste.querySelector('[data-id="' + id + '"] .dj-tutamak'); if (t) t.focus(); }
+        });
+        surukle(tutamak, id);
+        liste.appendChild(li);
+      });
+    }
+    /* İşaretçiyle (fare ve dokunma) sürükleme */
+    function surukle(tutamak, id) {
+      tutamak.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        var kart = tutamak.closest('.dj-kartsira');
+        kart.classList.add('surukleniyor');
+        try { tutamak.setPointerCapture(e.pointerId); } catch (x) { /* yok */ }
+        /* Hedef, işaretçiye en yakın karttır (iki boyutlu uzaklık); kart o kartın yerine geçer.
+           Böylece tek sütunda da kartların ızgarada dizildiği düzenlerde de aynı kural çalışır. */
+        var hedef;
+        function hareket(ev) {
+          var kartlar = Array.prototype.slice.call(liste.querySelectorAll('.dj-kartsira'));
+          var k = kartlar.indexOf(kart), j = k, enYakin = Infinity;
+          kartlar.forEach(function (c, i) {
+            var r = c.getBoundingClientRect();
+            var dx = Math.max(r.left - ev.clientX, 0, ev.clientX - r.right), dy = Math.max(r.top - ev.clientY, 0, ev.clientY - r.bottom);
+            var u = dx * dx + dy * dy;
+            if (u < enYakin) { enYakin = u; j = i; }
+          });
+          kartlar.forEach(function (c, i) { c.style.boxShadow = i === j && j !== k ? '0 0 0 4px var(--vurgu)' : ''; });
+          hedef = j;
+        }
+        function birak() {
+          tutamak.removeEventListener('pointermove', hareket);
+          tutamak.removeEventListener('pointerup', birak);
+          tutamak.removeEventListener('pointercancel', birak);
+          kart.classList.remove('surukleniyor');
+          var k = sira.indexOf(id);
+          if (hedef === undefined || hedef === k) ciz(); else tasi(id, hedef);
+        }
+        tutamak.addEventListener('pointermove', hareket);
+        tutamak.addEventListener('pointerup', birak);
+        tutamak.addEventListener('pointercancel', birak);
+      });
+    }
+    bKontrol.addEventListener('click', function () {
+      denetlendi = true;
+      var d = 0; for (var k = 0; k < N; k++) if (dogruYerde(sira, k)) d++;
+      ciz();
+      mesaj.innerHTML = '';
+      if (d === N) {
+        Object.keys(K).forEach(function (x) { acik[x] = true; });
+        ciz();
+        mesaj.appendChild(DJ.el('div', { class: 'dj-mesaj basari' }, DJ.el('p', { html: '<strong>✓ ' + cfg.basari + '</strong>' })));
+        if (bIpucu) bIpucu.disabled = true;
+        return;
+      }
+      yanlisDeneme++;
+      var kutu = DJ.el('div', { class: 'dj-mesaj' }, DJ.el('p', null, DJ.el('strong', { text: N + ' karttan ' + d + ' kart doğru yerde.' })));
+      var eslesen = cfg.kurallar.filter(function (r) { return r.kosul(sira); }).slice(0, cfg.enFazla || 2);
+      if (!eslesen.length) kutu.appendChild(DJ.el('p', { html: cfg.genel }));
+      eslesen.forEach(function (r) { kutu.appendChild(DJ.el('p', { html: r.mesaj })); });
+      mesaj.appendChild(kutu);
+      if (bIpucu && yanlisDeneme >= cfg.ipucuDeneme) bIpucu.disabled = false;
+    });
+    if (bIpucu) bIpucu.addEventListener('click', function () {
+      if (typeof cfg.ipucu === 'function') {
+        mesaj.appendChild(DJ.el('div', { class: 'dj-mesaj' }, DJ.el('p', { html: cfg.ipucu(sira.slice()) })));
+        return;
+      }
+      for (var k = 0; k < N; k++) if (!dogruYerde(sira, k)) {
+        var ad = K[cfg.dogru[k]].ad;
+        mesaj.appendChild(DJ.el('div', { class: 'dj-mesaj' }, DJ.el('p', { html: 'İpucu: "' + ad + '" kartı ' + (k + 1) + '. ' + kutuAdi + 'dadır.' })));
+        return;
+      }
+    });
+    bBastan.addEventListener('click', function () {
+      sira = baslangic(); denetlendi = false; yanlisDeneme = 0; secili = null; acik = {};
+      mesaj.innerHTML = ''; if (bIpucu) bIpucu.disabled = true; ciz();
+      DJ.duyur('Kartlar başlangıç sırasına döndü.');
+    });
+    ciz();
+    // yardımcılar dışarıya: kurallar sıra dizisi üzerinde çalışır
+    return { sira: function () { return sira.slice(); } };
+  };
+  DJ.once = function (sira, a, b) { return sira.indexOf(a) < sira.indexOf(b); };
+})();
+
+</script>
+<script>
+/* k5.js */
+/* 5. Öğrenme Birimi: Korozyon. Metinler K5-07a ve K5-07b belgelerinden (DJ_VERI) okunur. */
+(function () {
+  'use strict';
+  var V = DJ.veri;
+  var R = { kirmizi: '#B03A2E', mavi: '#1F78B4', koyu: '#1F2D3D', altin: '#9A7D0A', mor: '#6C3483', gri: '#424949', pas: '#A04000', su: '#2471A3' };
+
+  /* ---------- SVG yardımcıları ---------- */
+  function an(sinif, gecikme, ek) {
+    return ' class="' + sinif + '" style="animation-delay:' + (gecikme || 0) + 's' + (ek ? ';' + ek : '') + '"';
+  }
+  function yazi(x, y, m, o) {
+    o = o || {};
+    return '<text x="' + x + '" y="' + y + '" font-size="' + (o.b || 24) + '"' + (o.k ? ' font-weight="bold"' : '') +
+      ' fill="' + (o.r || R.koyu) + '"' + (o.h ? ' text-anchor="' + o.h + '"' : '') +
+      ' paint-order="stroke" stroke="' + (o.z || '#fff') + '" stroke-width="' + (o.zs === undefined ? 5 : o.zs) + '" stroke-linejoin="round">' + m + '</text>';
+  }
+  function ok(renk) {
+    return '<marker id="k5-m-' + renk + '" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">' +
+      '<path d="M0,0 L18,9 L0,18 z" fill="' + R[renk] + '"/></marker>';
+  }
+  var DEFS = '<defs>' + ok('koyu') + ok('altin') + ok('mor') + ok('kirmizi') + ok('mavi') + ok('pas') +
+    '<pattern id="k5-tarama" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#F5B7B1"/><rect width="4" height="10" fill="#B03A2E"/></pattern>' +
+    '<pattern id="k5-nokta" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#D6EAF8"/><circle cx="5" cy="5" r="2.6" fill="#1F78B4"/></pattern>' +
+    '<linearGradient id="k5-kizgin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5B041"/><stop offset="1" stop-color="#C0392B"/></linearGradient>' +
+    '</defs>';
+  function svg(ic) { return '<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">' + DEFS + ic + '</svg>'; }
+  function cizgi(x1, y1, x2, y2, renk, o) {
+    o = o || {};
+    return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + R[renk] + '" stroke-width="' + (o.k || 4) + '"' +
+      (o.kesik ? ' stroke-dasharray="' + o.kesik + '"' : '') + (o.uc === false ? '' : ' marker-end="url(#k5-m-' + renk + ')"') + (o.ek || '') + '/>';
+  }
+  function elektron(x, y, a) {
+    return '<g' + (a || '') + '><circle cx="' + x + '" cy="' + y + '" r="16" fill="#F4C20D" stroke="#9A7D0A" stroke-width="2"/>' +
+      '<text x="' + x + '" y="' + (y + 6) + '" font-size="18" font-weight="bold" text-anchor="middle" fill="#1F2D3D">e⁻</text></g>';
+  }
+  function kucukE(x, y, a) { return elektron(x, y, a).replace('r="16"', 'r="12"').replace('font-size="18"', 'font-size="14"').replace('y="' + (y + 6) + '"', 'y="' + (y + 5) + '"'); }
+  function iyon(x, y, m, tur, a) {
+    var renk = tur === 'fe' ? '#E59866' : '#85C1E9', kenar = tur === 'fe' ? '#A04000' : '#1F78B4';
+    return '<g' + (a || '') + '><circle cx="' + x + '" cy="' + y + '" r="25" fill="' + renk + '" stroke="' + kenar + '" stroke-width="2"/>' +
+      '<text x="' + x + '" y="' + (y + 7) + '" font-size="19" font-weight="bold" text-anchor="middle" fill="#1F2D3D">' + m + '</text></g>';
+  }
+  /* Su filmi altında çelik yüzey: kesit görünüm */
+  var DALGA = 'M0 132 Q80 122 160 132 T320 132 T480 132 T640 132';
+  function film(o) {
+    o = o || {};
+    var s = '<rect width="640" height="400" fill="#fff"/>' +
+      '<path d="' + DALGA + ' V236 H0 Z" fill="#D6EAF8"/><path d="' + DALGA + '" fill="none" stroke="#5DADE2" stroke-width="3"/>' +
+      '<rect x="0" y="236" width="640" height="164" fill="#BFC9CA"/><line x1="0" y1="236" x2="640" y2="236" stroke="#5D6D7E" stroke-width="3"/>' +
+      yazi(630, 390, 'çelik', { b: 20, r: R.gri, h: 'end', z: '#BFC9CA' });
+    if (o.bant !== false) s += anotBant(o.bantA) + katotBant(o.bantK);
+    return s;
+  }
+  function anotBant(a) { return '<rect' + (a || '') + ' x="50" y="229" width="200" height="14" fill="url(#k5-tarama)" stroke="#B03A2E" stroke-width="2"/>'; }
+  function katotBant(a) { return '<rect' + (a || '') + ' x="390" y="229" width="200" height="14" fill="url(#k5-nokta)" stroke="#1F78B4" stroke-width="2"/>'; }
+  function ustEtiket(x, m, renk, a, b) {
+    return '<g' + (a || '') + '>' + yazi(x, 80, m, { b: b || 26, k: 1, r: R[renk], h: 'middle' }) +
+      '<line x1="' + x + '" y1="90" x2="' + x + '" y2="124" stroke="' + R[renk] + '" stroke-width="3"/></g>';
+  }
+  function pasTabakasi(x1, x2, y, a) {
+    var d = 'M' + x1 + ' ' + (y + 14), k;
+    for (k = x1; k <= x2; k += 20) d += ' L' + k + ' ' + (y + ((k / 20) % 2 ? 0 : 5));
+    d += ' L' + x2 + ' ' + (y + 14) + ' Z';
+    var s = '<g' + (a || '') + '><path d="' + d + '" fill="#A04000" stroke="#6E2C00" stroke-width="1.5"/>';
+    for (k = x1 + 14; k < x2 - 6; k += 26) s += '<circle cx="' + k + '" cy="' + (y + 9 + (k % 3)) + '" r="3.2" fill="#F6DDCC"/>';
+    return s + '</g>';
+  }
+  function rozet(x, y) {
+    return '<circle cx="' + x + '" cy="' + y + '" r="16" fill="#fff" stroke="#B03A2E" stroke-width="3"/>' +
+      '<path d="M' + (x - 7) + ' ' + (y - 7) + ' L' + (x + 7) + ' ' + (y + 7) + ' M' + (x + 7) + ' ' + (y - 7) + ' L' + (x - 7) + ' ' + (y + 7) + '" stroke="#B03A2E" stroke-width="3.5" stroke-linecap="round"/>' +
+      yazi(x + 24, y + 7, 'Devre kesildi', { b: 20, k: 1, r: R.kirmizi });
+  }
+
+  /* ---------- 10 sahne ---------- */
+  var CIZ = [
+    function () { // 1 döngü
+      var s = '<rect width="640" height="400" fill="#fff"/><g>';
+      s += '<rect x="20" y="118" width="160" height="12" fill="#6E4B3A"/><rect x="20" y="288" width="160" height="12" fill="#6E4B3A"/>';
+      [35, 75, 115, 155].forEach(function (x) { s += '<rect x="' + (x - 6) + '" y="98" width="12" height="232" fill="#5D4037"/>'; });
+      [[35, 170, 9, 18], [75, 240, 8, 14], [115, 150, 9, 22], [155, 262, 8, 16], [98, 124, 12, 6], [60, 294, 14, 6], [140, 205, 7, 10]].forEach(function (p) {
+        s += '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="' + p[2] + '" ry="' + p[3] + '" fill="#A04000"/>';
+      });
+      s += '<line x1="10" y1="331" x2="190" y2="331" stroke="#7F8C8D" stroke-width="3"/>' +
+        yazi(100, 364, 'paslanmış', { b: 20, h: 'middle' }) + yazi(100, 389, 'demir parmaklık', { b: 20, h: 'middle' }) + '</g>';
+      s += '<g' + an('k5-belir', 3) + '><rect x="330" y="14" width="180" height="78" rx="12" fill="#FDEBD0" stroke="#A04000" stroke-width="2.5"/>' +
+        yazi(420, 46, 'Demir cevheri', { b: 22, k: 1, h: 'middle', z: '#FDEBD0' }) + yazi(420, 76, 'kararlı', { b: 19, h: 'middle', z: '#FDEBD0' }) + '</g>';
+      s += '<g' + an('k5-belir', 5) + '><path d="M512 54 Q596 60 562 244" fill="none" stroke="#1F2D3D" stroke-width="4" marker-end="url(#k5-m-koyu)"/>' +
+        yazi(540, 196, 'üretim:', { b: 19, k: 1, h: 'end' }) + yazi(540, 220, 'enerji harcanır', { b: 19, h: 'end' }) +
+        '<rect x="478" y="250" width="156" height="78" rx="12" fill="#EAEDED" stroke="#5D6D7E" stroke-width="2.5"/>' +
+        yazi(556, 282, 'Demir, çelik', { b: 22, k: 1, h: 'middle', z: '#EAEDED' }) + yazi(556, 312, 'yüksek enerjili', { b: 19, h: 'middle', z: '#EAEDED' }) + '</g>';
+      s += '<g' + an('k5-belir', 9) + '><path d="M476 300 H378" fill="none" stroke="#B03A2E" stroke-width="4" marker-end="url(#k5-m-kirmizi)"/>' +
+        yazi(425, 360, 'korozyon:', { b: 20, k: 1, r: R.kirmizi, h: 'middle' }) + yazi(425, 386, 'enerji geri verilir', { b: 20, h: 'middle' }) +
+        '<rect x="214" y="250" width="160" height="78" rx="12" fill="#F6DDCC" stroke="#A04000" stroke-width="2.5"/>' +
+        yazi(294, 282, 'Pas', { b: 22, k: 1, h: 'middle', z: '#F6DDCC' }) + yazi(294, 312, 'Fe₂O₃·nH₂O', { b: 19, h: 'middle', z: '#F6DDCC' }) + '</g>';
+      s += '<g' + an('k5-belir', 13) + '><path d="M262 246 Q246 60 326 52" fill="none" stroke="#A04000" stroke-width="3.5" stroke-dasharray="10 7" marker-end="url(#k5-m-pas)"/>' +
+        yazi(286, 128, 'pas, cevhere', { b: 19, r: R.pas }) + yazi(286, 152, 'benzer', { b: 19, r: R.pas }) + '</g>';
+      return svg(s);
+    },
+    function () { // 2 kimyasal / elektrokimyasal
+      var s = '<rect width="640" height="400" fill="#fff"/><line x1="320" y1="20" x2="320" y2="390" stroke="#C9D6E2" stroke-width="2"/>';
+      s += yazi(160, 42, 'sıcak gaz (O₂, SO₂)', { b: 20, h: 'middle', r: R.gri });
+      [80, 160, 240].forEach(function (x, k) {
+        s += cizgi(x, 62, x, 168, 'koyu', { k: 3 }) + '<circle' + an('k5-kay', k * 0.7, '--dy:14px') + ' cx="' + x + '" cy="112" r="6" fill="#85929E"/>';
+      });
+      s += '<rect x="40" y="200" width="240" height="80" rx="4" fill="url(#k5-kizgin)"/>';
+      [[44, 186, 44, 0], [92, 188, 40, -8], [136, 184, 48, 0], [188, 188, 40, 10], [232, 186, 44, 0]].forEach(function (p) {
+        s += '<rect x="' + p[0] + '" y="' + p[1] + '" width="' + p[2] + '" height="12" rx="2" fill="#2C2C2C" transform="rotate(' + p[3] + ' ' + (p[0] + p[2] / 2) + ' ' + (p[1] + 6) + ')"/>';
+      });
+      s += yazi(300, 176, 'tufal', { b: 19, k: 1, h: 'end' }) +
+        yazi(160, 246, 'kızgın çelik (≈ 900 °C)', { b: 19, h: 'middle', r: '#fff', z: '#922B21', zs: 3 }) +
+        yazi(160, 318, 'sıvı elektrolit yok', { b: 19, h: 'middle', r: R.gri }) +
+        yazi(160, 358, 'Kimyasal', { b: 22, k: 1, h: 'middle' }) + yazi(160, 384, '(kuru) korozyon', { b: 22, k: 1, h: 'middle' });
+      s += '<g' + an('k5-belir', 12) + '><rect x="360" y="226" width="240" height="60" fill="#BFC9CA" stroke="#5D6D7E" stroke-width="2"/>' +
+        '<path d="M410 226 C418 158 552 158 560 226 Z" fill="#D6EAF8" stroke="#5DADE2" stroke-width="3"/>' +
+        yazi(485, 146, 'su damlası', { b: 20, h: 'middle', r: R.su }) + yazi(480, 264, 'çelik', { b: 20, h: 'middle', z: '#BFC9CA' }) +
+        yazi(480, 318, 'ince su filmi yeterli', { b: 19, h: 'middle', r: R.gri }) +
+        yazi(480, 358, 'Elektrokimyasal', { b: 22, k: 1, h: 'middle' }) + yazi(480, 384, '(sulu) korozyon', { b: 22, k: 1, h: 'middle' }) + '</g>';
+      return svg(s);
+    },
+    function () { // 3 dört bileşen
+      var s = film({ bantA: an('k5-belir', 10), bantK: an('k5-belir', 11.5) });
+      s += '<g' + an('k5-belir', 3) + '>' + yazi(320, 34, 'Korozyon hücresi', { b: 24, k: 1, h: 'middle' }) + '</g>';
+      s += ustEtiket(150, '① Anot', 'kirmizi', an('k5-belir', 10)) + ustEtiket(490, '② Katot', 'mavi', an('k5-belir', 11.5));
+      s += '<g' + an('k5-belir', 13) + '>' + yazi(320, 192, '③ Elektrolit (su filmi)', { b: 24, k: 1, h: 'middle', r: R.su, z: '#D6EAF8' }) + '</g>';
+      s += '<g' + an('k5-belir', 14.5) + '><path d="M150 286 H490" stroke="#9A7D0A" stroke-width="4" stroke-dasharray="16 6 3 6"/>' +
+        '<circle cx="150" cy="286" r="6" fill="#9A7D0A"/><circle cx="490" cy="286" r="6" fill="#9A7D0A"/>' +
+        yazi(320, 330, '④ Metalik iletken yol', { b: 24, k: 1, h: 'middle', r: R.altin, z: '#BFC9CA' }) + '</g>';
+      return svg(s);
+    },
+    function () { // 4 anot yakın görünüm
+      var s = '<rect width="640" height="400" fill="#D6EAF8"/><rect x="0" y="176" width="640" height="224" fill="#BFC9CA"/>' +
+        '<line x1="0" y1="176" x2="640" y2="176" stroke="#5D6D7E" stroke-width="3"/>' +
+        yazi(16, 34, '① Anot bölgesi (yakın görünüm)', { b: 22, k: 1, r: R.kirmizi, z: '#D6EAF8' }) +
+        yazi(630, 66, 'su filmi', { b: 18, h: 'end', r: R.su, z: '#D6EAF8' });
+      var bos = { 1: 4, 3: 6, 5: 8 };
+      [218, 282, 346].forEach(function (y, satir) {
+        for (var k = 0; k < 8; k++) {
+          var x = 55 + 75 * k;
+          if (satir === 0 && bos[k] !== undefined) {
+            var g = bos[k];
+            s += '<circle cx="' + x + '" cy="' + y + '" r="25" fill="none" stroke="#5D6D7E" stroke-width="2" stroke-dasharray="5 4"/>' +
+              kucukE(x - 12, y, an('k5-belir', g + 1)) + kucukE(x + 12, y, an('k5-belir', g + 1)) +
+              '<g' + an('k5-belir', g) + '>' + cizgi(x, 186, x, 132, 'koyu', { k: 3 }) + '</g>' +
+              iyon(x, 102, 'Fe²⁺', 'fe', an('k5-gel', g, '--dy:116px'));
+          } else {
+            s += '<circle cx="' + x + '" cy="' + y + '" r="25" fill="#85929E" stroke="#566573" stroke-width="2"/>' +
+              '<text x="' + x + '" y="' + (y + 6) + '" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">Fe</text>';
+          }
+        }
+      });
+      s += '<g' + an('k5-belir', 9) + '>' + yazi(470, 96, 'Fe²⁺ iyonları', { b: 20, k: 1, z: '#D6EAF8' }) + yazi(470, 120, 'suya geçer', { b: 20, z: '#D6EAF8' }) + '</g>' +
+        '<g' + an('k5-belir', 12) + '>' + yazi(630, 392, 'her atom metalde 2e⁻ bırakır', { b: 19, k: 1, h: 'end', z: '#BFC9CA' }) + '</g>';
+      return svg(s);
+    },
+    function () { // 5 elektron akışı ve katot tepkimesi
+      var s = film() + ustEtiket(150, '① Anot', 'kirmizi') + ustEtiket(490, '② Katot', 'mavi');
+      s += '<g opacity=".55">' + iyon(100, 184, 'Fe²⁺', 'fe') + iyon(190, 198, 'Fe²⁺', 'fe') + '</g>';
+      s += cizgi(110, 282, 534, 282, 'altin', { kesik: '12 8' });
+      [170, 240, 310, 380, 450].forEach(function (x, k) { s += elektron(x, 282, an('k5-kay', k * 0.5, '--dx:30px')); });
+      s += '<g' + an('k5-belir', 4) + '>' + yazi(320, 334, '④ elektronlar metalin içinden', { b: 22, k: 1, h: 'middle', r: R.altin, z: '#BFC9CA' }) +
+        yazi(320, 362, 'katoda akar', { b: 22, k: 1, h: 'middle', r: R.altin, z: '#BFC9CA' }) + '</g>';
+      [[440, 13], [535, 14]].forEach(function (p) {
+        s += '<g' + an('k5-gel', p[1], '--dy:-70px') + '><ellipse cx="' + p[0] + '" cy="158" rx="24" ry="15" fill="#fff" stroke="#1F78B4" stroke-width="2"/>' +
+          '<text x="' + p[0] + '" y="164" font-size="16" font-weight="bold" text-anchor="middle" fill="#1F2D3D">O₂</text></g>';
+      });
+      [[416, 17], [486, 18], [556, 19]].forEach(function (p) { s += iyon(p[0], 200, 'OH⁻', 'oh', an('k5-belir', p[1])); });
+      return svg(s);
+    },
+    function () { // 6 pasın oluşumu
+      var s = film() + ustEtiket(150, '① Anot', 'kirmizi', '', 24) + ustEtiket(490, '② Katot', 'mavi', '', 24);
+      s += yazi(320, 112, '③ elektrolit', { b: 20, k: 1, h: 'middle', r: R.su });
+      s += iyon(232, 158, 'Fe²⁺', 'fe', an('k5-gel', 4, '--dx:-130px')) + iyon(232, 208, 'Fe²⁺', 'fe', an('k5-gel', 4.4, '--dx:-130px'));
+      s += iyon(408, 158, 'OH⁻', 'oh', an('k5-gel', 4, '--dx:130px')) + iyon(408, 208, 'OH⁻', 'oh', an('k5-gel', 4.4, '--dx:130px'));
+      s += '<g' + an('k5-belir', 9) + '><rect x="270" y="166" width="100" height="34" rx="8" fill="#F5CBA7" stroke="#A04000" stroke-width="2"/>' +
+        '<text x="320" y="190" font-size="19" font-weight="bold" text-anchor="middle" fill="#1F2D3D">Fe(OH)₂</text></g>';
+      s += pasTabakasi(100, 540, 222, an('k5-buyu', 16));
+      s += '<g' + an('k5-belir', 23) + '>' + yazi(320, 300, 'pas: gözenekli, dökülür,', { b: 22, k: 1, h: 'middle', r: R.pas, z: '#BFC9CA' }) +
+        yazi(320, 328, 'altındaki metali korumaz', { b: 22, k: 1, h: 'middle', r: R.pas, z: '#BFC9CA' }) + '</g>';
+      return svg(s);
+    },
+    function () { // 7 elektron akışı ve geleneksel akım
+      var s = film() + ustEtiket(150, '① Anot', 'kirmizi', '', 24) + ustEtiket(490, '② Katot', 'mavi', '', 24);
+      s += cizgi(120, 268, 520, 268, 'altin', { kesik: '14 9', k: 5 });
+      [200, 320, 440].forEach(function (x, k) { s += elektron(x, 268, an('k5-kay', k * 0.6, '--dx:30px')); });
+      s += yazi(320, 304, 'e⁻ akışı: anottan katoda (kesikli ok)', { b: 20, k: 1, h: 'middle', r: '#7D6608', z: '#BFC9CA' });
+      s += '<g' + an('k5-belir', 6) + '>' + cizgi(520, 332, 120, 332, 'mor', { k: 5 }) +
+        yazi(320, 366, 'geleneksel akım: katottan anoda (düz ok)', { b: 20, k: 1, h: 'middle', r: R.mor, z: '#BFC9CA' }) + '</g>';
+      s += '<g' + an('k5-belir', 14) + '>' + cizgi(120, 206, 520, 206, 'mor', { k: 5 }) +
+        yazi(320, 178, 'geleneksel akım: anottan katoda (düz ok)', { b: 20, k: 1, h: 'middle', r: R.mor, z: '#D6EAF8' }) + '</g>';
+      return svg(s);
+    },
+    function () { // 8 su damlası
+      var s = '<rect width="640" height="400" fill="#fff"/><rect x="0" y="280" width="640" height="120" fill="#BFC9CA"/>' +
+        '<line x1="0" y1="280" x2="640" y2="280" stroke="#5D6D7E" stroke-width="3"/>' +
+        '<path d="M100 280 C130 140 510 140 540 280 Z" fill="#D6EAF8" stroke="#5DADE2" stroke-width="3"/>' +
+        yazi(320, 222, 'tuzlu su damlası', { b: 20, h: 'middle', r: R.su, z: '#D6EAF8' }) +
+        yazi(630, 392, 'çelik levha', { b: 18, h: 'end', r: R.gri, z: '#BFC9CA' });
+      s += '<g' + an('k5-belir', 3) + '>' + yazi(96, 50, 'O₂ (hava)', { b: 20, k: 1, h: 'middle', r: R.mavi }) + yazi(544, 50, 'O₂ (hava)', { b: 20, k: 1, h: 'middle', r: R.mavi }) +
+        cizgi(96, 64, 136, 262, 'mavi', { k: 4 }) + cizgi(544, 64, 504, 262, 'mavi', { k: 4 }) +
+        '<circle' + an('k5-kay', 3.5, '--dx:8px;--dy:40px') + ' cx="116" cy="164" r="7" fill="#1F78B4"/>' +
+        '<circle' + an('k5-kay', 4, '--dx:-8px;--dy:40px') + ' cx="524" cy="164" r="7" fill="#1F78B4"/>' +
+        '<g opacity=".6">' + yazi(320, 50, 'az O₂', { b: 18, h: 'middle', r: R.mavi }) + cizgi(320, 62, 320, 132, 'mavi', { k: 2, kesik: '6 6' }) + '</g></g>';
+      s += '<g' + an('k5-belir', 7) + '><rect x="106" y="274" width="72" height="12" fill="url(#k5-nokta)" stroke="#1F78B4" stroke-width="2"/>' +
+        '<rect x="462" y="274" width="72" height="12" fill="url(#k5-nokta)" stroke="#1F78B4" stroke-width="2"/>' +
+        yazi(142, 322, '② KATOT', { b: 22, k: 1, h: 'middle', r: R.mavi, z: '#BFC9CA' }) + yazi(142, 348, '(kenar)', { b: 18, h: 'middle', z: '#BFC9CA' }) +
+        yazi(498, 322, '② KATOT', { b: 22, k: 1, h: 'middle', r: R.mavi, z: '#BFC9CA' }) + yazi(498, 348, '(kenar)', { b: 18, h: 'middle', z: '#BFC9CA' }) + '</g>';
+      s += '<g' + an('k5-belir', 13) + '><rect x="250" y="274" width="140" height="12" fill="url(#k5-tarama)" stroke="#B03A2E" stroke-width="2"/>' +
+        yazi(320, 322, '① ANOT', { b: 22, k: 1, h: 'middle', r: R.kirmizi, z: '#BFC9CA' }) + yazi(320, 348, '(orta, aşınır)', { b: 18, h: 'middle', z: '#BFC9CA' }) + '</g>';
+      s += '<g' + an('k5-belir', 18) + '><ellipse cx="214" cy="270" rx="26" ry="9" fill="#A04000"/><ellipse cx="426" cy="270" rx="26" ry="9" fill="#A04000"/>' +
+        yazi(320, 254, 'pas halkası', { b: 18, k: 1, h: 'middle', r: R.pas, z: '#D6EAF8' }) +
+        '<path d="M270 250 L236 264 M370 250 L404 264" stroke="#A04000" stroke-width="2"/></g>';
+      return svg(s);
+    },
+    function () { // 9 devreyi kesmek
+      var s = '<rect width="640" height="400" fill="#fff"/>';
+      [['Boya', 6], ['Yalıtım pulu', 13], ['Katodik koruma', 19]].forEach(function (p, i) {
+        var x0 = i * 213, o = x0 + 106;
+        s += '<g' + an('k5-belir', p[1]) + '><rect x="' + (x0 + 5) + '" y="8" width="203" height="384" rx="12" fill="#fff" stroke="#C9D6E2" stroke-width="2"/>' +
+          yazi(o, 44, p[0], { b: 22, k: 1, h: 'middle' });
+        if (i === 0) {
+          s += '<rect x="' + (x0 + 20) + '" y="202" width="173" height="62" fill="#BFC9CA" stroke="#5D6D7E" stroke-width="2"/>' +
+            '<rect x="' + (x0 + 20) + '" y="186" width="173" height="16" fill="#27AE60" stroke="#1E8449" stroke-width="2"/>' +
+            '<path d="M' + (x0 + 46) + ' 186 C' + (x0 + 54) + ' 124 ' + (x0 + 138) + ' 124 ' + (x0 + 146) + ' 186 Z" fill="#D6EAF8" stroke="#5DADE2" stroke-width="2.5"/>' +
+            yazi(x0 + 96, 170, 'su', { b: 18, h: 'middle', r: R.su, z: '#D6EAF8' }) + yazi(x0 + 192, 178, 'boya', { b: 17, k: 1, h: 'end', r: '#1E8449' }) +
+            yazi(o, 240, 'çelik', { b: 18, h: 'middle', z: '#BFC9CA' }) +
+            yazi(o, 364, '③ elektrolit ulaşamaz', { b: 17, h: 'middle' });
+        } else if (i === 1) {
+          s += '<rect x="' + (x0 + 20) + '" y="190" width="78" height="72" fill="#BFC9CA" stroke="#5D6D7E" stroke-width="2"/>' +
+            '<rect x="' + (x0 + 115) + '" y="190" width="78" height="72" fill="#C87533" stroke="#8A4B1D" stroke-width="2"/>' +
+            '<rect x="' + (x0 + 98) + '" y="176" width="17" height="100" fill="#F4D03F" stroke="#1F2D3D" stroke-width="2"/>' +
+            yazi(x0 + 59, 232, 'çelik', { b: 16, h: 'middle', z: '#BFC9CA' }) + yazi(x0 + 154, 232, 'bakır', { b: 16, h: 'middle', r: '#fff', z: '#8A4B1D', zs: 3 }) +
+            yazi(o, 300, 'pul', { b: 17, k: 1, h: 'middle' }) +
+            cizgi(x0 + 30, 140, x0 + 92, 140, 'altin', { kesik: '10 6' }) + yazi(x0 + 50, 128, 'e⁻', { b: 18, k: 1, h: 'middle', r: R.altin }) +
+            '<path d="M' + (x0 + 100) + ' 132 L' + (x0 + 116) + ' 148 M' + (x0 + 116) + ' 132 L' + (x0 + 100) + ' 148" stroke="#B03A2E" stroke-width="4" stroke-linecap="round"/>' +
+            yazi(o, 364, '④ metalik yol kesilir', { b: 17, h: 'middle' });
+        } else {
+          s += '<rect x="' + (x0 + 98) + '" y="92" width="100" height="44" rx="8" fill="#FEF9E7" stroke="#9A7D0A" stroke-width="2"/>' +
+            yazi(x0 + 148, 120, 'dış kaynak', { b: 16, k: 1, h: 'middle', z: '#FEF9E7' }) +
+            cizgi(x0 + 148, 138, x0 + 148, 196, 'altin', { kesik: '10 6' }) + yazi(x0 + 124, 176, 'e⁻', { b: 18, k: 1, h: 'end', r: R.altin }) +
+            '<circle' + an('k5-kay', p[1] + 0.5, '--dy:14px') + ' cx="' + (x0 + 148) + '" cy="166" r="6" fill="#F4C20D" stroke="#9A7D0A"/>' +
+            '<rect x="' + (x0 + 20) + '" y="202" width="173" height="62" fill="url(#k5-nokta)" stroke="#1F78B4" stroke-width="2.5"/>' +
+            '<rect x="' + (x0 + 52) + '" y="220" width="108" height="28" rx="6" fill="#fff"/>' + yazi(o, 240, 'yapı: katot', { b: 18, k: 1, h: 'middle', r: R.mavi }) +
+            yazi(o, 364, 'yapı katot olur', { b: 17, h: 'middle' });
+        }
+        s += rozet(x0 + 34, 322) + '</g>';
+      });
+      return svg(s);
+    },
+    function () { // 10 özet
+      var s = film({ bantA: an('k5-belir', 0), bantK: an('k5-belir', 1.5) });
+      s += ustEtiket(150, '① Anot: aşınır', 'kirmizi', an('k5-belir', 0), 24) + ustEtiket(490, '② Katot: korunur', 'mavi', an('k5-belir', 1.5), 24);
+      s += '<g' + an('k5-belir', 3) + '>' + yazi(320, 192, '③ Elektrolit: iyonları taşır', { b: 22, k: 1, h: 'middle', r: R.su, z: '#D6EAF8' }) + '</g>';
+      s += '<g' + an('k5-belir', 4.5) + '>' + cizgi(110, 282, 530, 282, 'altin', { kesik: '12 8' }) +
+        yazi(320, 326, '④ Metalik yol: elektronları taşır', { b: 22, k: 1, h: 'middle', r: R.altin, z: '#BFC9CA' }) + '</g>';
+      return svg(s);
+    }
+  ];
+
+  /* Ekrandaki tepkime yazıları (HTML; üst/alt simgeler gerçek simge, okunuşları ekran okuyucu için). */
+  function denklem(html, okunus) {
+    return '<span class="dj-satir-yazi"><span aria-hidden="true">' + html + '</span><span class="dj-gizli">' + html.replace(/<[^>]+>/g, '') + ': ' + okunus + '</span></span>';
+  }
+  var YAZI = {
+    3: denklem('Fe → Fe<sup>2+</sup> + 2e<sup>–</sup>', 'demir, demir iki artı iyonuna dönüşür ve iki elektron verir.'),
+    4: denklem('O<sub>2</sub> + 2H<sub>2</sub>O + 4e<sup>–</sup> → 4OH<sup>–</sup>', 'oksijen, iki su molekülü ve dört elektron tepkimeye girer; dört hidroksit iyonu oluşur.'),
+    5: denklem('Fe<sup>2+</sup> + 2OH<sup>–</sup> → Fe(OH)<sub>2</sub>', 'demir iki artı iyonu ile iki hidroksit iyonu birleşir; demir iki hidroksit oluşur.') +
+       denklem('Fe(OH)<sub>2</sub> → demir(III) hidroksit', 'demir iki hidroksit, havadaki oksijenle demir üç hidroksite dönüşür.') +
+       denklem('→ Fe<sub>2</sub>O<sub>3</sub>·nH<sub>2</sub>O (pas)', 'demir üç oksit, n su; yani pas.'),
+    9: 'Dört bileşenden biri ortadan kaldırılırsa korozyon hücresi çalışmaz.'
+  };
+
+  /* ---------- Sanal galvanik seri: hesap (DOM'suz) ---------- */
+  var SERI = DJ.tablo('2. Sanal', 'Kitaptaki veriler', 'Sıra').duz.map(function (r) {
+    var m = r[2].match(/^(.+?) için yaklaşık ([–-]?\d+,\d+) V/);
+    return { no: +r[0], ad: r[1], pot: m ? { metal: m[1].toLocaleLowerCase('tr'), onda: Math.round(parseFloat(m[2].replace('–', '-').replace(',', '.')) * 10) } : null };
+  });
+  if (SERI.length !== 16) throw new Error('Galvanik seri 16 satır olmalı');
+  var TERS = { kucuk: 'buyuk', esit: 'esit', buyuk: 'kucuk' };
+  function galvanik(s1, s2, alan1) {
+    if (s1 === s2) return { ayni: true, s1: s1, s2: s2 };
+    var anot = Math.min(s1, s2), katot = Math.max(s1, s2), anotBir = anot === s1;
+    var A = SERI[anot - 1], K = SERI[katot - 1];
+    var r = { ayni: false, s1: s1, s2: s2, anot: anot, katot: katot, anotBir: anotBir,
+      anotAlan: anotBir ? alan1 : TERS[alan1], dE: null };
+    if (A.pot && K.pot) r.dE = K.pot.onda - A.pot.onda;            // onda bir volt
+    return r;
+  }
+  function kucukHarf(s) { return s.charAt(0).toLocaleLowerCase('tr') + s.slice(1); }
+  /* K5-07b'deki elle doğrulanmış örnek satırları hesapla karşılaştır */
+  function ornekDenetimi() {
+    var t = DJ.tablo('2. Sanal', 'Örnek', '1. malzeme'), hatalar = [];
+    var ALAN = { 'Daha küçük': 'kucuk', 'Yaklaşık eşit': 'esit', 'Daha büyük': 'buyuk' };
+    var ALAN_AD = { kucuk: 'Küçük anot – büyük katot', esit: 'Alanlar yaklaşık eşit', buyuk: 'Büyük anot – küçük katot' };
+    t.duz.forEach(function (r, i) {
+      var s1 = +r[0].match(/\((\d+)\)/)[1], s2 = +r[1].match(/\((\d+)\)/)[1];
+      var g = galvanik(s1, s2, ALAN[r[2]]);
+      var anotAd = r[3].match(/Anot: ([^;(]+)/)[1].trim();
+      if (kucukHarf(SERI[g.anot - 1].ad) !== anotAd) hatalar.push((i + 1) + '. örnek: anot ' + anotAd);
+      var b = r[4].match(/Yaklaşık (\d+,\d) V/);
+      var beklenen = b ? b[1] : null, bulunan = g.dE === null ? null : DJ.sayi(g.dE / 10, 1);
+      if (beklenen !== bulunan) hatalar.push((i + 1) + '. örnek: ΔE ' + beklenen + ' / ' + bulunan);
+      if (r[5].indexOf(ALAN_AD[g.anotAlan]) < 0) hatalar.push((i + 1) + '. örnek: alan ' + ALAN_AD[g.anotAlan]);
+    });
+    return { ornek: t.duz.length, hatalar: hatalar };
+  }
+  var DENETIM = ornekDenetimi();
+  if (DENETIM.hatalar.length) console.error('Galvanik seri örnek denetimi başarısız:', DENETIM.hatalar);
+  window.K5 = { galvanik: galvanik, ornekDenetimi: ornekDenetimi, SERI: SERI };
+
+  /* ---------- Sanal galvanik seri: arayüz ---------- */
+  function galvanikKur(g) {
+    var M = DJ.tablo('2. Sanal', 'Uyarı', 'Durum');
+    function msj(anahtar) { return DJ.hucre(M, anahtar, 1); }
+    function secim(id, etiket, varsayilan) {
+      var s = DJ.el('select', { id: id }, SERI.map(function (r) {
+        return DJ.el('option', { value: r.no, selected: r.no === varsayilan, text: r.no + '. sıra: ' + r.ad });
+      }));
+      return { kutu: DJ.el('div', { class: 'dj-alan' }, DJ.el('label', { for: id, text: etiket }), s), sec: s };
+    }
+    var m1 = secim('k5-m1', '1. malzeme', 2), m2 = secim('k5-m2', '2. malzeme', 9);
+    var alanlar = [['kucuk', 'Daha küçük'], ['esit', 'Yaklaşık eşit'], ['buyuk', 'Daha büyük']];
+    var alanKutu = DJ.el('fieldset', { class: 'dj-alan' }, DJ.el('legend', { text: '1. malzemenin yüzey alanı, 2. malzemeye göre' }),
+      DJ.el('div', { class: 'dj-radyo' }, alanlar.map(function (a) {
+        return DJ.el('label', null, DJ.el('input', { type: 'radio', name: 'k5-alan', value: a[0], checked: a[0] === 'esit' }), a[1]);
+      })));
+    var sonuc = DJ.el('div', { class: 'dj-sonuc', 'aria-live': 'polite', 'aria-atomic': 'true' });
+    var bOnle = DJ.el('button', { class: 'dj-dugme ikincil', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'k5-onleme', text: 'Nasıl önlenir?' });
+    var onleme = DJ.el('div', { id: 'k5-onleme', class: 'dj-not', hidden: true },
+      DJ.el('p', null, DJ.el('strong', { text: 'Ders kitabındaki "Galvanik Korozyonu Önleme" maddeleri' })),
+      DJ.el('ul', { class: 'k5-onleme' }, V.kitap.galvanik_onleme.map(function (m) { return DJ.el('li', { html: m }); })));
+    bOnle.addEventListener('click', function () {
+      var acik = onleme.hidden; onleme.hidden = !acik; bOnle.setAttribute('aria-expanded', acik ? 'true' : 'false');
+    });
+    var liste = DJ.el('ol', { class: 'k5-seri', 'aria-label': 'Galvanik seri, aktif uçtan soy uca 16 satır' });
+    var seriKutu = DJ.el('div', null,
+      DJ.el('h3', { text: 'Galvanik seri (deniz suyu)' }),
+      DJ.el('div', { class: 'k5-uc ust', text: '↑ Aktif (anodik) uç: aşınma eğilimi artar' }), liste,
+      DJ.el('div', { class: 'k5-uc alt', text: '↓ Soy (katodik) uç: korunma eğilimi artar' }));
+    var sol = DJ.el('div', null,
+      DJ.el('div', { class: 'dj-form' }, m1.kutu, m2.kutu, alanKutu),
+      sonuc, DJ.el('div', { class: 'dj-satir', style: 'margin-top:.6rem' }, bOnle), onleme);
+    g.appendChild(DJ.el('div', { class: 'k5-iki' }, sol, seriKutu));
+
+    function blok(baslik, icerik) {
+      return DJ.el('div', { class: 'k5-sonuc-blok' }, baslik ? DJ.el('h4', { text: baslik }) : null, icerik);
+    }
+    function guncelle() {
+      var s1 = +m1.sec.value, s2 = +m2.sec.value;
+      var alan = g.querySelector('input[name="k5-alan"]:checked').value;
+      var r = galvanik(s1, s2, alan);
+      // seri listesi
+      liste.innerHTML = '';
+      SERI.forEach(function (x) {
+        var sinif = '', rol = null;
+        if (r.ayni && x.no === s1) { sinif = 'ayni'; rol = DJ.el('span', { class: 'dj-etiket', style: 'background:#8A5A00;color:#fff', text: '1. ve 2. malzeme (aynı satır)' }); }
+        else if (!r.ayni && x.no === r.anot) { sinif = 'anot'; rol = DJ.el('span', { class: 'dj-etiket anot', text: '▲ ANOT (aşınır) · ' + (r.anotBir ? '1' : '2') + '. malzeme' }); }
+        else if (!r.ayni && x.no === r.katot) { sinif = 'katot'; rol = DJ.el('span', { class: 'dj-etiket katot', text: '▼ KATOT (korunur) · ' + (r.anotBir ? '2' : '1') + '. malzeme' }); }
+        else if (!r.ayni && x.no > r.anot && x.no < r.katot) sinif = 'arada';
+        liste.appendChild(DJ.el('li', { class: sinif },
+          DJ.el('span', { class: 'no', text: x.no + '.' }), DJ.el('span', { text: x.ad }), rol ? DJ.el('span', { class: 'k5-rol' }, rol) : null));
+      });
+      // sonuç metni
+      sonuc.innerHTML = '';
+      sonuc.appendChild(DJ.el('h3', { text: 'Sonuç' }));
+      if (r.ayni) {
+        sonuc.appendChild(blok('Aynı satır', DJ.el('p', { html: msj('Aynı satır seçildi') })));
+      } else {
+        var A = SERI[r.anot - 1], K = SERI[r.katot - 1];
+        sonuc.appendChild(blok('Anot ve katot', DJ.el('div', null,
+          DJ.el('p', null, DJ.el('span', { class: 'dj-etiket anot', text: 'ANOT (aşınır)' }), ' ', DJ.el('strong', { text: A.ad }), ' (' + A.no + '. sıra, ' + (r.anotBir ? '1' : '2') + '. malzeme)'),
+          DJ.el('p', null, DJ.el('span', { class: 'dj-etiket katot', text: 'KATOT (korunur)' }), ' ', DJ.el('strong', { text: K.ad }), ' (' + K.no + '. sıra, ' + (r.anotBir ? '2' : '1') + '. malzeme)'),
+          DJ.el('p', { html: msj('Anot belirlendi').replace('[anot]', '<strong>' + kucukHarf(A.ad) + '</strong>').replace('[katot]', '<strong>' + kucukHarf(K.ad) + '</strong>') }))));
+        if (r.dE !== null) {
+          var dE = DJ.sayi(r.dE / 10, 1);
+          sonuc.appendChild(blok('Potansiyel farkı', DJ.el('div', null,
+            DJ.el('p', null, DJ.el('span', { class: 'k5-deger', text: 'Yaklaşık ' + dE + ' V' }), ' (deniz suyunda, gümüş/gümüş klorür referans elektroduna göre)'),
+            DJ.el('p', { html: 'Kullanılan değerler: ' + A.pot.metal + ' için yaklaşık ' + DJ.sayi(A.pot.onda / 10, 1) + ' V, ' + K.pot.metal + ' için yaklaşık ' + DJ.sayi(K.pot.onda / 10, 1) + ' V.' }),
+            DJ.el('p', null, DJ.el('span', { class: 'k5-hesap', text: 'ΔE = E(katot) – E(anot) = (' + DJ.sayi(K.pot.onda / 10, 1) + ') – (' + DJ.sayi(A.pot.onda / 10, 1) + ') ≈ ' + dE + ' V' })),
+            DJ.el('p', { html: msj('Kitapta değeri olan çift').replace('[ΔE]', dE) }))));
+        } else {
+          sonuc.appendChild(blok('Potansiyel farkı', DJ.el('div', null,
+            DJ.el('p', null, DJ.el('span', { class: 'dj-model', text: 'Basitleştirilmiş öğretim modeli' })),
+            DJ.el('p', { html: msj('Kitapta değeri olmayan çift') }),
+            DJ.el('p', { class: 'dj-aciklama', text: 'Seride iki malzeme ve aralarındaki satırlar köşeli ayraçla işaretlenmiştir.' }))));
+        }
+        var ALAN_ANAHTAR = { kucuk: 'Küçük anot – büyük katot', esit: 'Alanlar yaklaşık eşit', buyuk: 'Büyük anot – küçük katot' };
+        var not = r.anotBir ? '' : ' Anot 2. malzeme olduğu için alan seçiminiz anoda göre ters çevrilmiştir.';
+        sonuc.appendChild(blok('Alan etkisi: ' + ALAN_ANAHTAR[r.anotAlan], DJ.el('div', null,
+          DJ.el('p', { html: (r.anotAlan === 'kucuk' ? '⚠ ' : '') + msj(ALAN_ANAHTAR[r.anotAlan]) }),
+          not ? DJ.el('p', { class: 'dj-aciklama', text: not.trim() }) : null)));
+      }
+      var ozel = [];
+      if ([6, 12].indexOf(s1) >= 0 || [6, 12].indexOf(s2) >= 0) ozel.push(msj('Paslanmaz çelik satırlarından biri seçildi'));
+      if ((s1 === 15 && s2 === 3) || (s1 === 3 && s2 === 15)) ozel.push(msj('Grafit (karbon lifli kompozit) ile alüminyum alaşımları seçildi'));
+      if (ozel.length) sonuc.appendChild(blok('Bilgi', DJ.el('div', null, ozel.map(function (m) { return DJ.el('p', { html: m }); }))));
+      sonuc.appendChild(blok(null, DJ.el('p', { class: 'dj-aciklama', html: msj('Her sonuç ekranı (sabit not)') })));
+    }
+    m1.sec.addEventListener('change', guncelle);
+    m2.sec.addEventListener('change', guncelle);
+    alanKutu.addEventListener('change', guncelle);
+    guncelle();
+  }
+
+  /* ---------- sayfa ---------- */
+  var SAHNE = DJ.sahneler('1. Korozyon');
+  if (SAHNE.length !== CIZ.length) throw new Error('Sahne sayısı çizimlerle uyuşmuyor: ' + SAHNE.length);
+  var toplam = SAHNE.reduce(function (a, s) { return a + s.sure; }, 0);
+  DJ.sayfa({
+    giris: 'Ders kitabındaki "Öğrendiklerinizi Dijital Ortamda Pekiştiriniz" kutusunda sözü edilen üç içerik aşağıdadır. İçerikleri istediğiniz sırayla açabilirsiniz.',
+    ogeler: [
+      { id: 'animasyon', tur: 'Animasyon · ' + SAHNE.length + ' adım', baslik: 'Korozyon Hücresi Animasyonu',
+        ozet: 'Korozyon hücresinin çalışmasını adım adım gösteren altyazılı animasyon (yaklaşık ' + Math.round(toplam / 60) + ' dakika).',
+        aciklama: 'Her adımın sonunda animasyon durur. "Sonraki adım" düğmesiyle ilerleyebilir ya da kesintisiz oynatmayı seçebilirsiniz. İlgili bölüm: 5.1.2. Korozyonun Oluşum Mekanizması.',
+        kur: function (g) { return DJ.oynatici(g, { id: 'k5', sahneler: SAHNE, ciz: function (i) { return CIZ[i](); }, yazi: function (i) { return YAZI[i] || ''; } }); } },
+      { id: 'galvanik-seri', tur: 'Simülasyon', baslik: 'Sanal Galvanik Seri',
+        ozet: 'Metal çiftlerini seçerek anodu ve potansiyel farkını bulabileceğiniz sanal galvanik seri.',
+        aciklama: 'Galvanik seriden iki malzeme ve 1. malzemenin yüzey alanını seçiniz. Sonuç, seçiminizi değiştirdiğiniz anda güncellenir. İlgili bölüm: 5.1.5. Galvanik Korozyon.',
+        kur: galvanikKur },
+      { id: 'test', tur: 'Test · ' + V.test.sorular.length + ' soru', baslik: 'Öz Değerlendirme Testi',
+        ozet: 'Her seçimden sonra anlık geri bildirim veren öz değerlendirme testi.',
+        aciklama: 'Sorular, ders kitabının 5.1 ve 5.2 bölümlerine dayanır.',
+        kur: function (g) { DJ.test(g); } }
+    ]
+  });
+})();
+
+</script>
+</body>
+</html>
