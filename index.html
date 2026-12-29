@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dj-derleme" content="2026-12-29 15:13:14">
+<meta name="dj-derleme" content="2026-12-29 15:23:28">
 <title>5. Öğrenme Birimi: Korozyon · Dijital İçerikler</title>
 <style>
 /* Ortak biçimler: üç öğrenme biriminin dijital içerikleri. Telefon önce; web yazı tipi yok. */
@@ -336,7 +336,21 @@ details.dj-ayrinti > div { padding: 0 .8rem .7rem; font-size: .93rem; }
           v.fark ? DJ.el('div', { class: 'dj-not' }, DJ.el('strong', { text: 'Videoyla kitap arasındaki fark: ' }), v.fark) : null,
           DJ.el('h3', { text: 'Videonun bölümleri' }), adimlar, dokum,
           DJ.el('p', { class: 'dj-aciklama', text: 'Video temsilî bir animasyondur. Renkler ve ekrandaki süreler örnektir, işlem reçetesi olarak kullanılmaz.' })));
-        return { durdur: function () { vd.pause(); } };
+        // Duraklayan video indirme bağlantısını açık tutar; birkaç video art arda açılınca sonuncusu bekler.
+        // Bu yüzden bölümden çıkılırken bağlantı bırakılır, dönülünce kalınan yerden sürer.
+        var konum = 0;
+        return {
+          durdur: function () {
+            if (!vd.getAttribute('src')) return;
+            konum = vd.ended ? 0 : vd.currentTime;
+            vd.pause(); vd.removeAttribute('src'); vd.load();
+          },
+          surdur: function () {
+            if (vd.getAttribute('src')) return;
+            vd.src = 'video/' + v.ad + '.mp4';
+            if (konum) vd.currentTime = konum;
+          }
+        };
       }
     };
   };
@@ -401,7 +415,8 @@ details.dj-ayrinti > div { padding: 0 .8rem .7rem; font-size: .93rem; }
         if (!acik && b.durdur) b.durdur();
       });
       if (hedef) {
-        if (!kurulmus[id]) { kurulmus[id] = true; var r = hedef.oge.kur(hedef.govde); if (r && r.durdur) hedef.durdur = r.durdur; }
+        if (!kurulmus[id]) { kurulmus[id] = true; var r = hedef.oge.kur(hedef.govde); if (r && r.durdur) { hedef.durdur = r.durdur; hedef.surdur = r.surdur; } }
+        else if (hedef.surdur) hedef.surdur();
         document.title = hedef.oge.baslik + ' · ' + V.birim + '. Öğrenme Birimi';
         hedef.kap.querySelector('h2').focus();
       } else {
